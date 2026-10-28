@@ -208,11 +208,6 @@ If a test fails:
 - Ask questions only when the answer is genuinely important and not discoverable.
 - Use absolute file paths when referencing files.
 
-## File Reference Cheatcode
-
-Use clickable absolute paths in final responses:
-
-- `[codex-cheatcode.md](C:\Users\rmarc\Documents\Codex\2026-06-12\create-a-full-cheatcode-for-using\outputs\codex-cheatcode.md)`
 
 ## Useful Patterns
 
