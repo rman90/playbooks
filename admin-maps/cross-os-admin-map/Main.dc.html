@@ -1,0 +1,1231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cross-OS Admin Map</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0057A3}a:hover{color:#003E75}
+.app{--bg:#F6F6F3;--panel:#FFFFFF;--ink:#16181D;--muted:#4F535C;--line:#DEDFDA;--soft:#EEEEEA;--code:#F0F0EC;
+--win:#0067C0;--ubu:#E95420;--rhel:#CC0000;--mac:#6E56CF;
+--win-t:#0057A3;--ubu-t:#A8380C;--rhel-t:#A30000;--mac-t:#5540B0;
+--g:#1C6E3F;--g-bg:#E1F2E6;--y:#7A5000;--y-bg:#FCEFCF;--r:#A61B12;--r-bg:#FCE4E1;
+--d:#0B6464;--d-bg:#DAF0EF;--p:#7A5000;--p-bg:#FCEFCF;--n:#555963;--n-bg:#E8E8E5;
+background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;line-height:1.5;min-height:100vh}
+.app.theme-dark{--bg:#0F1115;--panel:#171A1F;--ink:#ECEDEF;--muted:#A5A9B2;--line:#2A2E35;--soft:#1F2329;--code:#22262D;
+--win-t:#6DB5FF;--ubu-t:#FF8E62;--rhel-t:#FF7070;--mac-t:#AB9DFF;
+--g:#63D394;--g-bg:#14301F;--y:#F1C553;--y-bg:#33290E;--r:#FF8077;--r-bg:#3A1614;
+--d:#62D6D1;--d-bg:#0F302F;--p:#F1C553;--p-bg:#33290E;--n:#A5A9B2;--n-bg:#252930}
+@media (prefers-color-scheme: dark){.app.theme-auto{--bg:#0F1115;--panel:#171A1F;--ink:#ECEDEF;--muted:#A5A9B2;--line:#2A2E35;--soft:#1F2329;--code:#22262D;
+--win-t:#6DB5FF;--ubu-t:#FF8E62;--rhel-t:#FF7070;--mac-t:#AB9DFF;
+--g:#63D394;--g-bg:#14301F;--y:#F1C553;--y-bg:#33290E;--r:#FF8077;--r-bg:#3A1614;
+--d:#62D6D1;--d-bg:#0F302F;--p:#F1C553;--p-bg:#33290E;--n:#A5A9B2;--n-bg:#252930}}
+.app *{box-sizing:border-box}
+.wrap{max-width:1440px;margin:0 auto;padding:0 24px}
+.top{border-bottom:1px solid var(--line);background:var(--panel)}
+.hrow{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end;padding-top:28px}
+.eyebrow{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{margin:0;font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.01em;max-width:820px}
+h2{margin:0 0 4px;font-size:21px;font-weight:700}
+h3{margin:0;font-size:16px;font-weight:600}
+.lede{margin:0;color:var(--muted);max-width:820px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;background:var(--soft)}
+.seg button{font:inherit;font-size:13px;border:0;background:transparent;color:var(--muted);padding:6px 12px;border-radius:7px;cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.vers{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:20px 0 0}
+.ver{border:1px solid var(--line);border-radius:10px;padding:10px 12px;border-top:4px solid var(--acc);background:var(--panel)}
+.ver b{display:block;color:var(--acct);font-size:14px}
+.ver span{font-size:13px;color:var(--muted)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:18px}
+.tabs button{font:inherit;font-size:14px;font-weight:600;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);padding:12px 14px;cursor:pointer;min-height:44px}
+.tabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink)}
+main{padding-top:28px;padding-bottom:64px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.btn{font:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:8px;cursor:pointer;min-height:38px}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap;line-height:1.5}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-g{color:var(--g);background:var(--g-bg)}.s-y{color:var(--y);background:var(--y-bg)}.s-r{color:var(--r);background:var(--r-bg)}
+.e-D{color:var(--d);background:var(--d-bg)}.e-P{color:var(--p);background:var(--p-bg)}.e-N{color:var(--n);background:var(--n-bg)}
+.f-moved,.f-renamed{color:var(--win-t);background:var(--soft)}
+.f-removed{color:var(--r);background:var(--r-bg)}
+.f-deprecated{color:var(--y);background:var(--y-bg)}
+.f-note{color:var(--muted);background:var(--soft)}
+.fsgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;border-top:4px solid var(--acc)}
+.phead{padding:12px 14px 4px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.phead b{color:var(--acct);font-size:16px}
+.phead span{font-size:12px;color:var(--muted)}
+.pnote{margin:0;padding:0 14px 10px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line)}
+.tree{padding:6px 6px 10px}
+.nbtn{font:inherit;width:100%;display:flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--ink);text-align:left;padding-top:6px;padding-bottom:6px;padding-right:8px;border-radius:7px;cursor:pointer;min-height:36px}
+.nbtn:hover{background:var(--soft)}
+.nbtn.is-sel{background:var(--soft);box-shadow:inset 3px 0 0 var(--acc)}
+.chev{width:14px;flex:none;color:var(--muted);font-size:12px}
+.nname{font-family:'IBM Plex Mono',monospace;font-size:13px;flex:1;min-width:0;overflow-wrap:anywhere}
+.tag{font-size:11px;font-weight:600;padding:1px 6px;border-radius:5px;white-space:nowrap}
+.t-u{color:var(--ubu-t);border:1px solid var(--ubu-t)}.t-r{color:var(--rhel-t);border:1px solid var(--rhel-t)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.dot.s-g{background:var(--g)}.dot.s-y{background:#D69A00}.dot.s-r{background:var(--r)}
+.det{margin:2px 6px 8px;padding:12px;border-radius:9px;background:var(--soft);font-size:13.5px;display:flex;flex-direction:column;gap:8px}
+.det code,.code{font-family:'IBM Plex Mono',monospace;font-size:12.5px;background:var(--code);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.det p{margin:0}
+.k{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:block;margin-bottom:1px}
+.ex{border-left:0;background:var(--panel);border:1px dashed var(--line);border-radius:8px;padding:8px 10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;border-top:4px solid var(--acc)}
+.stat .big{font-size:28px;font-weight:700;line-height:1.1}
+.stat .big small{font-size:15px;font-weight:500;color:var(--muted)}
+.stat p{margin:4px 0 10px;font-size:13px;color:var(--muted)}
+.meter{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--soft)}
+.meter i{display:block;height:100%}
+.mD{background:var(--d)}.mP{background:#D69A00}.mN{background:var(--n);opacity:.55}
+.mlegend{display:flex;gap:12px;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.filters{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+.frow{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.flabel{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);min-width:84px}
+.search{font:inherit;font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:260px;flex:1;max-width:420px;min-height:40px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 11px;border-radius:999px;cursor:pointer;min-height:34px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.chip.os-u[aria-pressed=true]{background:var(--ubu-t);border-color:var(--ubu-t);color:#fff}
+.chip.os-r[aria-pressed=true]{background:var(--rhel-t);border-color:var(--rhel-t);color:#fff}
+.chip.os-m[aria-pressed=true]{background:var(--mac-t);border-color:var(--mac-t);color:#fff}
+.theme-dark .chip.os-u[aria-pressed=true],.theme-dark .chip.os-r[aria-pressed=true],.theme-dark .chip.os-m[aria-pressed=true]{color:#0F1115}
+.tbox{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.tinner{min-width:1180px}
+.rgrid{display:grid;gap:0}
+.th{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:10px 12px;border-bottom:2px solid var(--line);color:var(--muted);background:var(--soft)}
+.th.c-u{color:var(--ubu-t)}.th.c-r{color:var(--rhel-t)}.th.c-m{color:var(--mac-t)}.th.c-w{color:var(--win-t)}
+.row{border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.td{padding:12px;font-size:13.5px;min-width:0}
+.td .gui{margin:0 0 4px}
+.td .cli{display:block;font-family:'IBM Plex Mono',monospace;font-size:12px;background:var(--code);padding:5px 7px;border-radius:6px;overflow-wrap:anywhere;color:var(--ink)}
+.same{color:var(--muted);font-style:italic}
+.tname{font:inherit;font-weight:600;font-size:14px;background:none;border:0;color:var(--win-t);padding:0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;min-height:28px}
+.meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.small{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 6px}
+.rate{display:flex;flex-direction:column;gap:5px}
+.rexp{padding:0 12px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.cmp .rgrid{grid-template-columns:minmax(160px,.8fr) repeat(3,minmax(240px,1.4fr))}
+.map .rgrid{grid-template-columns:minmax(170px,.8fr) repeat(4,minmax(200px,1fr))}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card p{margin:0;font-size:13.5px}
+.oslab{font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.c-w{color:var(--win-t)}.c-u{color:var(--ubu-t)}.c-r{color:var(--rhel-t)}.c-m{color:var(--mac-t)}.c-l{color:var(--ink)}
+.sec{margin-bottom:36px}
+.sech{display:flex;flex-direction:column;gap:2px;margin-bottom:14px}
+.scen{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sbtn{font:inherit;width:100%;display:flex;justify-content:space-between;gap:10px;align-items:center;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);padding:12px 16px;text-align:left;cursor:pointer;font-weight:600;min-height:48px}
+.sbtn:hover{background:var(--soft)}
+.sbody{padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;border-bottom:1px solid var(--line);background:var(--soft)}
+.sbody p{margin:0 0 6px;font-size:13.5px}
+.r-sys{color:var(--win-t);background:var(--soft)}.r-sec{color:var(--r);background:var(--r-bg)}.r-both{color:var(--d);background:var(--d-bg)}
+.how{display:flex;flex-direction:column;gap:3px;padding-top:8px;border-top:1px solid var(--line)}
+.how p{margin:0}
+.how .gpath{background:var(--soft);border-radius:7px;padding:7px 9px;font-size:13px;margin:4px 0 2px}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
+.steps li{font-size:14px;padding-left:4px}
+.steps li p{margin:0 0 4px}
+.symptom{margin:0 0 12px;color:var(--muted);font-size:14px}
+.fbody{padding:16px 18px 18px;border-bottom:1px solid var(--line);background:var(--soft)}
+.kbd{font-family:'IBM Plex Mono',monospace;font-size:12.5px;background:var(--code);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:2px 7px;display:inline-block;line-height:1.5}
+.sc .rgrid{grid-template-columns:minmax(200px,1fr) repeat(4,minmax(190px,1fr))}
+.proc .rgrid{grid-template-columns:minmax(190px,.7fr) minmax(240px,1.2fr) minmax(280px,1.5fr)}
+.foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+@media (max-width:700px){h1{font-size:23px}.wrap{padding:0 16px}.search{min-width:0;width:100%;max-width:none}.flabel{min-width:0;width:100%}}
+</style>
+</helmet>
+<div class="app {{themeClass}}">
+<header class="top">
+<div class="wrap">
+<div class="hrow">
+<div>
+<p class="eyebrow">Admin field guide · checked October 2026</p>
+<h1>Windows, Linux and macOS: where things live and which tool does the job</h1>
+</div>
+<div class="seg" aria-label="Color theme">
+<button type="button" aria-pressed="{{thAuto}}" onClick="{{setAuto}}">Auto</button>
+<button type="button" aria-pressed="{{thLight}}" onClick="{{setLight}}">Light</button>
+<button type="button" aria-pressed="{{thDark}}" onClick="{{setDark}}">Dark</button>
+</div>
+</div>
+<div class="vers">
+<div class="ver" style="--acc: var(--win); --acct: var(--win-t)"><b>Windows 11</b><span>25H2 / 26H2 · NTFS · C:\</span></div>
+<div class="ver" style="--acc: var(--ubu); --acct: var(--ubu-t)"><b>Ubuntu 26.04 LTS</b><span>Resolute Raccoon · ext4 · /</span></div>
+<div class="ver" style="--acc: var(--rhel); --acct: var(--rhel-t)"><b>RHEL 10.2</b><span>≈ Rocky / AlmaLinux 10 · XFS · /</span></div>
+<div class="ver" style="--acc: var(--mac); --acct: var(--mac-t)"><b>macOS 27</b><span>APFS · sealed system volume · /</span></div>
+</div>
+<nav class="tabs" aria-label="Sections">
+<button type="button" aria-pressed="{{tFs}}" onClick="{{goFs}}">1 · File systems</button>
+<button type="button" aria-pressed="{{tTools}}" onClick="{{goTools}}">2–3 · Control Panel &amp; Windows Tools</button>
+<button type="button" aria-pressed="{{tCmp}}" onClick="{{goCmp}}">4 · Ubuntu vs RHEL</button>
+<button type="button" aria-pressed="{{tMap}}" onClick="{{goMap}}">5 · Cross-OS map</button>
+<button type="button" aria-pressed="{{tBp}}" onClick="{{goBp}}">6 · Best practices</button>
+<button type="button" aria-pressed="{{tAm}}" onClick="{{goAm}}">7 · Mac Activity Monitor</button>
+<button type="button" aria-pressed="{{tSc}}" onClick="{{goSc}}">8 · Shortcuts</button>
+</nav>
+</div>
+</header>
+<main class="wrap">
+
+<sc-if value="{{tFs}}" hint-placeholder-val="{{ true }}">
+<div class="bar">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2>File system trees</h2>
+<p class="lede">Select a folder to see what it holds, who touches it and a real-world example. Hovering shows the example too.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<button type="button" class="btn" onClick="{{expandAll}}">Expand all</button>
+<button type="button" class="btn" onClick="{{collapseAll}}">Collapse all</button>
+<button type="button" class="btn" aria-pressed="{{diff}}" onClick="{{toggleDiff}}">Ubuntu / RHEL differences only</button>
+</div>
+</div>
+<div class="legend" style="margin-bottom: 14px">
+<span>Safe to modify?</span>
+<span class="pill s-g">Safe</span>
+<span class="pill s-y">Caution</span>
+<span class="pill s-r">Do not touch</span>
+<span style="margin-left: 8px">Linux tags:</span>
+<span class="tag t-u">Ubuntu only</span>
+<span class="tag t-r">RHEL only</span>
+</div>
+<div class="fsgrid">
+<sc-for list="{{panels}}" as="p" hint-placeholder-count="4">
+<section class="panel" style="--acc: var(--{{p.os}}); --acct: var(--{{p.os}}-t)">
+<div class="phead"><b>{{p.title}}</b><span>{{p.ver}}</span></div>
+<p class="pnote">{{p.note}}</p>
+<div class="tree">
+<sc-for list="{{p.nodes}}" as="n" hint-placeholder-count="8">
+<div>
+<button type="button" class="nbtn {{n.cls}}" style="padding-left: {{n.pad}}px" onClick="{{n.click}}" title="{{n.ex}}" aria-expanded="{{n.sel}}">
+<span class="chev">{{n.chev}}</span>
+<span class="nname">{{n.name}}</span>
+<sc-if value="{{n.hasTag}}" hint-placeholder-val="{{ false }}"><span class="tag {{n.tagCls}}">{{n.tag}}</span></sc-if>
+<span class="dot {{n.safeCls}}" title="{{n.safeTxt}}"></span>
+</button>
+<sc-if value="{{n.sel}}" hint-placeholder-val="{{ false }}">
+<div class="det">
+<p><code>{{n.path}}</code></p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<span class="pill {{n.safeCls}}">{{n.safeTxt}}</span>
+<sc-if value="{{n.hasFlag}}" hint-placeholder-val="{{ false }}"><span class="pill f-deprecated">{{n.flag}}</span></sc-if>
+</div>
+<p><span class="k">Purpose</span>{{n.what}}</p>
+<p><span class="k">Who touches it, and when</span>{{n.who}}</p>
+<p class="ex"><span class="k">Real-world example</span>{{n.ex}}</p>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{tTools}}" hint-placeholder-val="{{ false }}">
+<div class="sech">
+<h2>Control Panel and Windows Tools: equivalents on Ubuntu, RHEL and macOS</h2>
+<p class="lede">{{totalRows}} Windows items: {{cpCount}} Control Panel (All Items view) and {{wtCount}} from the Windows Tools folder. Select a tool name for a real-world example and Windows status notes.</p>
+</div>
+<div class="stats">
+<sc-for list="{{stats}}" as="s" hint-placeholder-count="3">
+<div class="stat" style="--acc: var(--{{s.os}})">
+<div class="oslab c-{{s.k}}">{{s.name}}</div>
+<div class="big">{{s.d}} <small>of {{s.total}} have a direct equivalent</small></div>
+<p>{{s.p}} partial · {{s.n}} with no equivalent</p>
+<div class="meter" aria-hidden="true"><i class="mD" style="width: {{s.dw}}%"></i><i class="mP" style="width: {{s.pw}}%"></i><i class="mN" style="width: {{s.nw}}%"></i></div>
+<div class="mlegend"><span>Direct</span><span>Partial</span><span>None</span></div>
+</div>
+</sc-for>
+</div>
+<div class="filters">
+<div class="frow">
+<label class="flabel" for="toolsearch">Search</label>
+<input id="toolsearch" class="search" type="search" placeholder="Tool name, e.g. Event Viewer or firewall" value="{{q}}" onChange="{{onSearch}}">
+<span style="font-size: 13px; color: var(--muted)">{{shownCount}} shown</span>
+</div>
+<div class="frow">
+<span class="flabel">Source</span>
+<div class="chips">
+<sc-for list="{{srcChips}}" as="c" hint-placeholder-count="3"><button type="button" class="chip" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for>
+</div>
+</div>
+<div class="frow">
+<span class="flabel">Category</span>
+<div class="chips">
+<sc-for list="{{catChips}}" as="c" hint-placeholder-count="9"><button type="button" class="chip" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for>
+</div>
+</div>
+<div class="frow">
+<span class="flabel">Show OS</span>
+<div class="chips">
+<button type="button" class="chip os-u" aria-pressed="{{showU}}" onClick="{{togU}}">Ubuntu</button>
+<button type="button" class="chip os-r" aria-pressed="{{showR}}" onClick="{{togR}}">RHEL</button>
+<button type="button" class="chip os-m" aria-pressed="{{showM}}" onClick="{{togM}}">macOS</button>
+</div>
+<span class="flabel" style="min-width: 0; margin-left: 10px">Match</span>
+<div class="chips">
+<sc-for list="{{matchChips}}" as="c" hint-placeholder-count="4"><button type="button" class="chip" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for>
+</div>
+<button type="button" class="chip" aria-pressed="{{changed}}" onClick="{{togChanged}}">Changed in Windows 11 only ({{flaggedCount}})</button>
+</div>
+</div>
+<div class="tbox">
+<div class="tinner">
+<div class="rgrid" style="{{gridStyle}}">
+<div class="th c-w">Windows tool</div>
+<div class="th">What it does</div>
+<sc-if value="{{showU}}" hint-placeholder-val="{{ true }}"><div class="th c-u">Ubuntu 26.04</div></sc-if>
+<sc-if value="{{showR}}" hint-placeholder-val="{{ true }}"><div class="th c-r">RHEL 10</div></sc-if>
+<sc-if value="{{showM}}" hint-placeholder-val="{{ true }}"><div class="th c-m">macOS 27</div></sc-if>
+<div class="th">Equivalent type</div>
+</div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+<div class="row">
+<div class="rgrid" style="{{gridStyle}}">
+<div class="td">
+<button type="button" class="tname" onClick="{{r.toggle}}" aria-expanded="{{r.open}}" title="{{r.ex}}">{{r.name}}</button>
+<div class="meta">
+<span class="small">{{r.srcLabel}}</span>
+<span class="small">{{r.catLabel}}</span>
+<sc-if value="{{r.hasSt}}" hint-placeholder-val="{{ false }}"><span class="pill {{r.stCls}}">{{r.stLabel}}</span></sc-if>
+</div>
+</div>
+<div class="td">{{r.what}}</div>
+<sc-if value="{{showU}}" hint-placeholder-val="{{ true }}">
+<div class="td"><p class="gui">{{r.u.gui}}</p><sc-if value="{{r.u.hasCli}}" hint-placeholder-val="{{ true }}"><code class="cli">{{r.u.cli}}</code></sc-if></div>
+</sc-if>
+<sc-if value="{{showR}}" hint-placeholder-val="{{ true }}">
+<div class="td">
+<sc-if value="{{r.r.same}}" hint-placeholder-val="{{ false }}"><p class="gui same">Same as Ubuntu</p></sc-if>
+<sc-if value="{{r.r.diff}}" hint-placeholder-val="{{ true }}"><p class="gui">{{r.r.gui}}</p><sc-if value="{{r.r.hasCli}}" hint-placeholder-val="{{ true }}"><code class="cli">{{r.r.cli}}</code></sc-if></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{showM}}" hint-placeholder-val="{{ true }}">
+<div class="td"><p class="gui">{{r.m.gui}}</p><sc-if value="{{r.m.hasCli}}" hint-placeholder-val="{{ true }}"><code class="cli">{{r.m.cli}}</code></sc-if></div>
+</sc-if>
+<div class="td rate">
+<span class="pill e-{{r.ru}}">Ubuntu: {{r.ruL}}</span>
+<span class="pill e-{{r.rr}}">RHEL: {{r.rrL}}</span>
+<span class="pill e-{{r.rm}}">macOS: {{r.rmL}}</span>
+</div>
+</div>
+<sc-if value="{{r.open}}" hint-placeholder-val="{{ false }}">
+<div class="rexp">
+<p class="ex" style="margin: 0; font-size: 13.5px"><span class="k">Real-world example</span>{{r.ex}}</p>
+<sc-if value="{{r.hasSt}}" hint-placeholder-val="{{ false }}"><p class="ex" style="margin: 0; font-size: 13.5px"><span class="k">Windows 11 status</span>{{r.stText}}</p></sc-if>
+</div>
+</sc-if>
+</div>
+</sc-for>
+<sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}"><div class="empty">No tools match these filters.</div></sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{tCmp}}" hint-placeholder-val="{{ false }}">
+<div class="sech">
+<h2>Ubuntu vs Red Hat Enterprise Linux</h2>
+<p class="lede">Same kernel family, same systemd and GNOME, different tooling around them. The last column notes where Fedora, Rocky Linux and AlmaLinux behave the same as RHEL.</p>
+</div>
+<div class="tbox cmp">
+<div class="tinner" style="min-width: 1000px">
+<div class="rgrid">
+<div class="th">Topic</div><div class="th c-u">Ubuntu 26.04 LTS</div><div class="th c-r">RHEL 10</div><div class="th">Fedora · Rocky · AlmaLinux</div>
+</div>
+<sc-for list="{{cmpRows}}" as="c" hint-placeholder-count="10">
+<div class="row"><div class="rgrid">
+<div class="td" style="font-weight: 600">{{c.topic}}</div>
+<div class="td"><p class="gui">{{c.u}}</p><sc-if value="{{c.hasUc}}" hint-placeholder-val="{{ true }}"><code class="cli">{{c.uc}}</code></sc-if></div>
+<div class="td"><p class="gui">{{c.r}}</p><sc-if value="{{c.hasRc}}" hint-placeholder-val="{{ true }}"><code class="cli">{{c.rc}}</code></sc-if></div>
+<div class="td" style="color: var(--muted)">{{c.f}}</div>
+</div></div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{tMap}}" hint-placeholder-val="{{ false }}">
+<div class="sec">
+<div class="sech">
+<h2>Equivalent directories</h2>
+<p class="lede">The same job, in each OS's place. "≈" means close, not identical.</p>
+</div>
+<div class="tbox map">
+<div class="tinner" style="min-width: 1080px">
+<div class="rgrid">
+<div class="th">What it is</div><div class="th c-w">Windows 11</div><div class="th c-u">Ubuntu</div><div class="th c-r">RHEL</div><div class="th c-m">macOS</div>
+</div>
+<sc-for list="{{dirRows}}" as="d" hint-placeholder-count="12">
+<div class="row"><div class="rgrid">
+<div class="td" style="font-weight: 600">{{d.c}}</div>
+<div class="td"><code class="cli">{{d.w}}</code></div>
+<div class="td"><code class="cli">{{d.u}}</code></div>
+<div class="td"><code class="cli">{{d.r}}</code></div>
+<div class="td"><code class="cli">{{d.m}}</code></div>
+</div></div>
+</sc-for>
+</div>
+</div>
+</div>
+
+<div class="sec">
+<div class="sech">
+<h2>Key differences in plain terms</h2>
+</div>
+<div class="cards">
+<sc-for list="{{diffCards}}" as="c" hint-placeholder-count="8">
+<div class="card">
+<h3>{{c.title}}</h3>
+<p><span class="oslab c-w">Windows</span> · {{c.w}}</p>
+<p><span class="oslab c-l">Linux</span> · {{c.l}}</p>
+<p><span class="oslab c-m">macOS</span> · {{c.m}}</p>
+<p style="color: var(--muted)">{{c.why}}</p>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div class="sec">
+<div class="sech">
+<h2>Real-world lookups</h2>
+<p class="lede">Common admin tasks, answered for all four. Select one to open it.</p>
+</div>
+<div class="scen">
+<sc-for list="{{scens}}" as="s" hint-placeholder-count="12">
+<div>
+<button type="button" class="sbtn" onClick="{{s.toggle}}" aria-expanded="{{s.open}}"><span>{{s.title}}</span><span style="color: var(--muted)">{{s.chev}}</span></button>
+<sc-if value="{{s.open}}" hint-placeholder-val="{{ false }}">
+<div class="sbody">
+<div><p><span class="oslab c-w">Windows</span></p><p>{{s.w}}</p><code class="cli">{{s.wc}}</code></div>
+<div><p><span class="oslab c-u">Ubuntu</span></p><p>{{s.u}}</p><code class="cli">{{s.uc}}</code></div>
+<div><p><span class="oslab c-r">RHEL</span></p><p>{{s.r}}</p><code class="cli">{{s.rc}}</code></div>
+<div><p><span class="oslab c-m">macOS</span></p><p>{{s.m}}</p><code class="cli">{{s.mc}}</code></div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{tBp}}" hint-placeholder-val="{{ false }}">
+<div class="sech">
+<h2>Best practices for sys admins and security admins</h2>
+<p class="lede">The habits that prevent most incidents, with the check or command for each OS. Linux commands cover both Ubuntu and RHEL unless the card says otherwise.</p>
+</div>
+<div class="filters">
+<div class="frow">
+<span class="flabel">Area</span>
+<div class="chips"><sc-for list="{{bpChips}}" as="c" hint-placeholder-count="8"><button type="button" class="chip" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for></div>
+</div>
+<div class="frow">
+<span class="flabel">Role</span>
+<div class="chips"><sc-for list="{{bpRoleChips}}" as="c" hint-placeholder-count="3"><button type="button" class="chip" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for></div>
+<span style="font-size: 13px; color: var(--muted)">{{bpCount}} shown</span>
+</div>
+</div>
+<div class="cards">
+<sc-for list="{{bps}}" as="b" hint-placeholder-count="9">
+<div class="card">
+<div style="display: flex; justify-content: space-between; gap: 10px; align-items: flex-start">
+<h3>{{b.title}}</h3>
+<span class="pill {{b.roleCls}}">{{b.roleL}}</span>
+</div>
+<span class="small" style="align-self: flex-start">{{b.areaL}}</span>
+<p>{{b.why}}</p>
+<div class="how"><span class="oslab c-w">Windows</span><p>{{b.w}}</p><p class="gpath"><span class="k">GUI</span>{{b.wg}}</p><span class="k">Command</span><code class="cli">{{b.wc}}</code></div>
+<div class="how"><span class="oslab c-l">Ubuntu / RHEL</span><p>{{b.l}}</p><span class="k">Command</span><code class="cli">{{b.lc}}</code></div>
+<div class="how"><span class="oslab c-m">macOS</span><p>{{b.m}}</p><p class="gpath"><span class="k">GUI</span>{{b.mg}}</p><span class="k">Command</span><code class="cli">{{b.mc}}</code></div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{tAm}}" hint-placeholder-val="{{ false }}">
+<div class="sec">
+<div class="sech">
+<h2>Mac Activity Monitor: troubleshooting workflows</h2>
+<p class="lede">Open it with Cmd+Space, type "Activity", press Return. First set View › All Processes and View › Update Frequency › Often, so nothing is hidden and the numbers move quickly.</p>
+</div>
+<div class="cards">
+<sc-for list="{{amTabs}}" as="t" hint-placeholder-count="5">
+<div class="card" style="border-top: 4px solid var(--mac)">
+<h3>{{t.title}} tab</h3>
+<p><span class="k">What to read</span>{{t.look}}</p>
+<p><span class="k">Red flag</span>{{t.flag}}</p>
+</div>
+</sc-for>
+</div>
+</div>
+<div class="sec">
+<div class="sech">
+<h2>Workflows</h2>
+<p class="lede">Select a symptom for step-by-step checks. Terminal commands are optional: use them over SSH or in a remote session.</p>
+</div>
+<div class="scen">
+<sc-for list="{{amFlows}}" as="f" hint-placeholder-count="8">
+<div>
+<button type="button" class="sbtn" onClick="{{f.toggle}}" aria-expanded="{{f.open}}"><span>{{f.title}}</span><span style="color: var(--muted)">{{f.chev}}</span></button>
+<sc-if value="{{f.open}}" hint-placeholder-val="{{ false }}">
+<div class="fbody">
+<p class="symptom">{{f.symptom}}</p>
+<ol class="steps">
+<sc-for list="{{f.steps}}" as="st" hint-placeholder-count="5">
+<li><p>{{st.t}}</p><sc-if value="{{st.hasC}}" hint-placeholder-val="{{ false }}"><code class="cli">{{st.c}}</code></sc-if></li>
+</sc-for>
+</ol>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+<div class="sec">
+<div class="sech">
+<h2>Processes you'll see at the top of the list</h2>
+<p class="lede">Most "mystery" CPU or memory use on a Mac is one of these. Know them before you force-quit anything.</p>
+</div>
+<div class="tbox proc">
+<div class="tinner" style="min-width: 820px">
+<div class="rgrid"><div class="th c-m">Process</div><div class="th">What it is</div><div class="th">If it's high</div></div>
+<sc-for list="{{amProcs}}" as="p" hint-placeholder-count="12">
+<div class="row"><div class="rgrid">
+<div class="td"><code class="cli">{{p.n}}</code></div>
+<div class="td">{{p.what}}</div>
+<div class="td">{{p.act}}</div>
+</div></div>
+</sc-for>
+</div>
+</div>
+</div>
+<div class="sec">
+<div class="sech"><h2>Activity Monitor tips</h2></div>
+<div class="cards">
+<sc-for list="{{amTips}}" as="t" hint-placeholder-count="6">
+<div class="card"><h3>{{t.title}}</h3><p>{{t.text}}</p></div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{tSc}}" hint-placeholder-val="{{ false }}">
+<div class="sech">
+<h2>Keyboard shortcuts</h2>
+<p class="lede">Default shortcuts on each OS. Ubuntu and RHEL both use GNOME, so most match; differences are spelled out. "Super" is the Windows/logo key; on a Mac, Fn is the Globe key.</p>
+</div>
+<div class="filters">
+<div class="frow">
+<label class="flabel" for="scsearch">Search</label>
+<input id="scsearch" class="search" type="search" placeholder="Action, e.g. lock or screenshot" value="{{scQ}}" onChange="{{onScSearch}}">
+<span style="font-size: 13px; color: var(--muted)">{{scCount}} shown</span>
+</div>
+<div class="frow">
+<span class="flabel">Category</span>
+<div class="chips"><sc-for list="{{scChips}}" as="c" hint-placeholder-count="7"><button type="button" class="chip" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for></div>
+</div>
+</div>
+<div class="tbox sc">
+<div class="tinner" style="min-width: 980px">
+<div class="rgrid">
+<div class="th">Action</div><div class="th c-w">Windows 11</div><div class="th c-u">Ubuntu</div><div class="th c-r">RHEL</div><div class="th c-m">macOS</div>
+</div>
+<sc-for list="{{scRows}}" as="k" hint-placeholder-count="12">
+<div class="row"><div class="rgrid">
+<div class="td"><b style="font-weight: 600">{{k.a}}</b><div class="meta"><span class="small">{{k.catL}}</span></div></div>
+<div class="td"><span class="kbd">{{k.w}}</span></div>
+<div class="td"><span class="kbd">{{k.u}}</span></div>
+<div class="td"><sc-if value="{{k.same}}" hint-placeholder-val="{{ true }}"><span class="same">Same as Ubuntu</span></sc-if><sc-if value="{{k.diff}}" hint-placeholder-val="{{ false }}"><span class="kbd">{{k.r}}</span></sc-if></div>
+<div class="td"><span class="kbd">{{k.m}}</span></div>
+</div>
+<sc-if value="{{k.hasNote}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 0 12px 12px; font-size: 13px; color: var(--muted)">{{k.note}}</p></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{scNone}}" hint-placeholder-val="{{ false }}"><div class="empty">No shortcuts match.</div></sc-if>
+</div>
+</div>
+</sc-if>
+
+<div class="foot">
+<p style="margin: 0 0 4px">Checked against Windows 11 25H2/26H2, Ubuntu 26.04 LTS, RHEL 10.2 and macOS 27 as of October 2026. Ratings: Direct = same job, built in · Partial = covers some of it, or needs an extra package · None = no built-in counterpart.</p>
+<p style="margin: 0">Microsoft keeps moving Control Panel pages into Settings, so redirects can change with monthly updates. Check vendor docs before running anything security-critical.</p>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["auto","light","dark"],"default":"auto"},"$preview":{"width":1440,"height":2400}}'>
+class Component extends DCLogic {
+  N(p, n, s, what, who, ex, kids, t, flag) {
+    return { p: p, n: n, s: s, what: what, who: who, ex: ex, k: kids || [], t: t || '', f: flag || '' };
+  }
+
+  fsData() {
+    const N = this.N.bind(this);
+    const win = N("C:\\", "C:\\", "y", "The system drive. Each drive gets its own letter and its own tree; there is no single root above them.", "Everyone indirectly. Admins check free space here first.", "A low-disk alert almost always means C:\\. Check Downloads and AppData\\Local\\Temp before anything else.", [
+      N("C:\\Windows", "Windows", "r", "The operating system itself: system files, drivers, fonts, logs and settings stores.", "The OS and Windows Update. Admins read logs here; nobody should hand-edit it.", "Repair corrupted system files with 'DISM /Online /Cleanup-Image /RestoreHealth' then 'sfc /scannow'. Never replace files here by hand.", [
+        N("C:\\Windows\\System32", "System32", "r", "Core 64-bit programs, DLLs and drivers (despite the '32' in the name).", "The OS. Admins launch tools from it (cmd.exe, mmc.exe, services.msc).", "Malware often names itself svchost.exe; the real one only lives in System32.", [
+          N("C:\\Windows\\System32\\drivers\\etc", "drivers\\etc", "y", "Holds the hosts file and a few network name files.", "Admins and developers, to override DNS for testing.", "Point a test hostname at a staging server: edit hosts as admin. Defender may flag unexpected changes."),
+          N("C:\\Windows\\System32\\winevt\\Logs", "winevt\\Logs", "y", "Where Event Viewer's .evtx log files are stored.", "Event Viewer and log collectors read it. Admins rarely open it directly.", "Your SIEM agent collects Security.evtx from here. Clear logs only through Event Viewer or 'wevtutil cl'.")
+        ]),
+        N("C:\\Windows\\SysWOW64", "SysWOW64", "r", "32-bit system files used when 32-bit apps run on 64-bit Windows.", "The OS only.", "A 32-bit app that asks for System32 is silently redirected here, which is why a 32-bit installer can't see some 64-bit files."),
+        N("C:\\Windows\\WinSxS", "WinSxS", "r", "The component store: versions of system components Windows needs for updates and rollback.", "Windows Update and DISM only.", "Looks huge but is mostly hard links. Shrink it with 'DISM /Online /Cleanup-Image /StartComponentCleanup'; never delete from it."),
+        N("C:\\Windows\\Temp", "Temp", "g", "System-wide scratch space used by installers and services.", "The OS and installers; admins clear it when space is tight.", "Safe to delete files that aren't in use. Failed installers often leave logs here worth reading first.")
+      ]),
+      N("C:\\Program Files", "Program Files", "y", "Installed 64-bit applications.", "Installers write here; users only run programs. Admins check versions.", "An app's program files live here; its settings do not. Look in ProgramData or AppData for those."),
+      N("C:\\Program Files (x86)", "Program Files (x86)", "y", "Installed 32-bit applications on 64-bit Windows.", "Installers of older or 32-bit apps.", "Older line-of-business apps and some VPN or agent clients still land here."),
+      N("C:\\ProgramData", "ProgramData", "y", "Hidden folder for machine-wide app data and settings shared by all users.", "Apps and services. Admins when troubleshooting agents.", "Intune Management Extension logs: C:\\ProgramData\\Microsoft\\IntuneManagementExtension\\Logs."),
+      N("C:\\Users", "Users", "y", "All user profiles on this PC.", "The OS creates profiles at first sign-in.", "Deleting a profile folder by hand leaves a broken registry entry. Remove profiles in System › Advanced › User Profiles instead.", [
+        N("C:\\Users\\<name>", "<name>", "g", "One user's profile: Desktop, Documents, Downloads, plus hidden app data.", "The user, every day. Admins for profile fixes and backups.", "OneDrive Known Folder Move redirects Desktop, Documents and Pictures into the OneDrive folder inside this profile.", [
+          N("C:\\Users\\<name>\\AppData", "AppData", "y", "Hidden per-user app settings and caches, split three ways.", "Apps, constantly. Admins when an app's profile is corrupt.", "Type %APPDATA% (Roaming) or %LOCALAPPDATA% (Local) in Explorer to jump straight there.", [
+            N("C:\\Users\\<name>\\AppData\\Local", "Local", "y", "Data that stays on this PC: caches, large files and the user's Temp.", "Apps. Admins clear caches here to fix sign-in loops.", "Clearing the new Teams or Outlook cache folder here fixes many stuck sign-ins.", [
+              N("C:\\Users\\<name>\\AppData\\Local\\Temp", "Temp", "g", "The user's %TEMP%: scratch files apps should clean up.", "Apps; Storage Sense cleans it automatically.", "Safe to empty while apps are closed. Email attachments opened 'in place' are copied here first.")
+            ]),
+            N("C:\\Users\\<name>\\AppData\\LocalLow", "LocalLow", "y", "Like Local, but for low-integrity (sandboxed) apps.", "Sandboxed browsers, plugins and some games.", "If an app runs in a sandbox it can't write to Local, so its data shows up here instead."),
+            N("C:\\Users\\<name>\\AppData\\Roaming", "Roaming", "y", "Settings meant to follow the user between PCs (with roaming profiles or FSLogix).", "Apps that store user preferences.", "Classic Outlook signatures live in AppData\\Roaming\\Microsoft\\Signatures.")
+          ])
+        ]),
+        N("C:\\Users\\Public", "Public", "g", "Shared folders every user on this PC can see.", "Admins, to give all users the same files or shortcuts.", "A shortcut in C:\\Users\\Public\\Desktop appears on every user's desktop."),
+        N("C:\\Users\\Default", "Default", "y", "Hidden template copied to build every new profile.", "Admins and imaging tools.", "Anything changed here affects every profile created afterwards. Test on a spare machine first.")
+      ])
+    ]);
+
+    const lin = N("/", "/", "y", "The single top of the whole file system. Every disk and device appears somewhere below it.", "Everyone. Only the installer and package manager create things directly here.", "A second disk doesn't get a letter; it gets mounted into a folder such as /data or /mnt/backup.", [
+      N("/bin", "bin", "r", "Essential commands (ls, cp, bash). Today it is a link to /usr/bin.", "Everyone runs them; only the package manager changes them.", "'ls -ld /bin' shows '/bin -> usr/bin' on both Ubuntu and RHEL (the usr merge)."),
+      N("/sbin", "sbin", "r", "System admin commands (fdisk, ip). A link to /usr/sbin.", "Admins via sudo; the package manager installs them.", "Fedora 42+ has gone further and merged /usr/sbin into /usr/bin; RHEL 10 and Ubuntu still keep both."),
+      N("/boot", "boot", "r", "Linux kernels, initial RAM disks and boot-loader files.", "The package manager on kernel updates; admins when fixing boot.", "A full /boot blocks kernel updates. Remove old kernels with 'sudo apt autoremove' or 'sudo dnf remove --oldinstallonly'.", [
+        N("/boot/grub", "grub", "r", "GRUB's generated config (grub.cfg). Edit /etc/default/grub instead.", "update-grub writes it.", "Add a kernel option: edit GRUB_CMDLINE_LINUX in /etc/default/grub, then 'sudo update-grub'.", [], "u"),
+        N("/boot/grub2", "grub2", "r", "GRUB's files on RHEL.", "grub2-mkconfig and grubby write here.", "Never edit grub.cfg directly; use 'sudo grubby --update-kernel=ALL --args=audit=1'.", [], "r"),
+        N("/boot/loader/entries", "loader/entries", "r", "One small file per installed kernel (Boot Loader Spec entries) that GRUB reads.", "The kernel package and grubby.", "'sudo grubby --info=ALL' lists every boot entry and its options.", [], "r"),
+        N("/boot/efi", "efi", "r", "The EFI System Partition (shared with Windows on a dual-boot PC).", "Firmware and boot-loader updates.", "Secure Boot shim and GRUB EFI files live under /boot/efi/EFI/ubuntu or /boot/efi/EFI/redhat.")
+      ]),
+      N("/dev", "dev", "r", "Device files for disks, terminals and USB devices, created automatically by the kernel.", "The OS (udev). Admins read device names from it.", "Disks appear as /dev/sda or /dev/nvme0n1. 'lsblk' maps them to where they're mounted."),
+      N("/etc", "etc", "y", "System-wide configuration, mostly plain text files.", "Admins, constantly. Packages install default config here.", "Back up before editing: 'sudo cp file file.bak'. Most changes need the service restarted.", [
+        N("/etc/ssh", "ssh", "y", "SSH server and client settings (sshd_config plus sshd_config.d/).", "Admins hardening remote access.", "Disable password logins with a file in /etc/ssh/sshd_config.d/, then restart: 'ssh' service on Ubuntu, 'sshd' on RHEL."),
+        N("/etc/sudoers", "sudoers", "r", "Who may use sudo. One syntax error can lock out every admin.", "Admins, rarely.", "Always edit with 'sudo visudo', or drop a file into /etc/sudoers.d/."),
+        N("/etc/fstab", "fstab", "y", "Which disks and shares mount where at boot.", "Admins adding disks or network shares.", "A typo can drop the machine into emergency mode. Test with 'sudo mount -a' before rebooting."),
+        N("/etc/systemd", "systemd", "y", "Local overrides and custom units for systemd services.", "Admins customising services.", "'sudo systemctl edit nginx' creates a safe override here instead of changing the vendor file."),
+        N("/etc/netplan", "netplan", "y", "Network settings in YAML. Netplan turns them into systemd-networkd (Server) or NetworkManager (Desktop) settings.", "Admins setting IPs, VLANs and bonds.", "Set a static IP in /etc/netplan/50-cloud-init.yaml, then 'sudo netplan try'. It rolls back automatically if you lose the connection.", [], "u"),
+        N("/etc/apt", "apt", "y", "Package sources and apt settings. Ubuntu's own sources are in sources.list.d/ubuntu.sources (deb822 format).", "Admins adding vendor repositories.", "Add a vendor repo as a .sources file, with its signing key in /etc/apt/keyrings/.", [], "u"),
+        N("/etc/default", "default", "y", "Default options read by services and tools at start-up (grub, ufw, keyboard).", "Admins tuning boot and service options.", "/etc/default/grub is where kernel boot options are set. RHEL also has /etc/default but uses /etc/sysconfig for most services.", [], "u"),
+        N("/etc/ufw", "ufw", "y", "Uncomplicated Firewall rules and settings.", "ufw writes these; admins use the command.", "Use 'sudo ufw allow 443/tcp' rather than editing the rule files directly.", [], "u"),
+        N("/etc/apparmor.d", "apparmor.d", "r", "AppArmor security profiles that limit what each program may do.", "Packages install profiles; admins put rare exceptions in local/ overrides.", "An app blocked by AppArmor logs 'apparmor=\"DENIED\"' to the journal. Check 'sudo aa-status'.", [], "u"),
+        N("/etc/sysconfig", "sysconfig", "y", "RHEL's counterpart to /etc/default: start-up options for services.", "Admins tuning service options.", "Historically held network settings too; today it is mostly service options.", [
+          N("/etc/sysconfig/network-scripts", "network-scripts", "y", "Old ifcfg-* network files. Deprecated in RHEL 8 and no longer supported in RHEL 9 or 10. NetworkManager keyfiles replace them.", "Legacy servers only.", "Before upgrading an old server, run 'nmcli connection migrate' on RHEL 9 to convert ifcfg files to keyfiles.", [], "r", "Legacy: removed")
+        ], "r"),
+        N("/etc/NetworkManager/system-connections", "NetworkManager/system-connections", "y", "Network profiles stored as .nmconnection keyfiles. Also used on Ubuntu Desktop, where netplan hands off to NetworkManager.", "nmcli and Cockpit write them.", "Change settings with nmcli rather than by hand: 'nmcli con mod eth0 ipv4.dns 10.0.0.53'.", [], "r"),
+        N("/etc/yum.repos.d", "yum.repos.d", "y", "Repository definitions (.repo files) for dnf. Same on Fedora, Rocky and AlmaLinux.", "Admins and subscription-manager (which writes redhat.repo).", "'dnf repolist' shows what's enabled. Add vendor repos as their own .repo file.", [], "r"),
+        N("/etc/dnf", "dnf", "y", "dnf's own settings (dnf.conf), plugins and protected-package lists.", "Admins.", "Behind a proxy: add 'proxy=http://proxy:8080' to /etc/dnf/dnf.conf.", [], "r"),
+        N("/etc/selinux", "selinux", "r", "SELinux mode (config) and policy files.", "Admins, rarely, and only on purpose.", "Never disable SELinux to fix a denial. Check 'sudo ausearch -m avc -ts recent' and fix the label or boolean.", [], "r"),
+        N("/etc/firewalld", "firewalld", "y", "firewalld zones, services and permanent rules.", "firewall-cmd and Cockpit write here.", "'firewall-cmd --permanent ...' writes here; 'firewall-cmd --reload' applies it.", [], "r")
+      ]),
+      N("/home", "home", "g", "Personal folders, one per user (/home/<name>).", "Users, daily. Admins for quotas and backups.", "Hidden dot-files such as ~/.bashrc and the ~/.config folder hold each user's settings.", [
+        N("/home/<name>", "<name>", "g", "One user's files and settings. ~ is shorthand for it.", "The user.", "Per-user app settings are in ~/.config, roughly like AppData\\Roaming.")
+      ]),
+      N("/lib", "lib", "r", "Shared libraries and kernel modules. A link to /usr/lib (lib64 links to /usr/lib64).", "The OS and package manager.", "Kernel modules live in /lib/modules/<version>; 'modinfo e1000e' shows details."),
+      N("/media", "media", "y", "Where removable drives are mounted automatically on Ubuntu (/media/<user>/<label>).", "The desktop when a USB drive is plugged in.", "On RHEL's GNOME desktop the same USB stick appears under /run/media/<user>/ instead."),
+      N("/mnt", "mnt", "g", "An empty spot for temporary, manual mounts.", "Admins.", "Rescue files from a disk: 'sudo mount /dev/sdb1 /mnt'."),
+      N("/opt", "opt", "y", "Self-contained third-party software.", "Vendor installers.", "Security agents and RMM tools often install to /opt/<vendor>."),
+      N("/proc", "proc", "r", "Virtual files that describe running processes and kernel settings. Nothing here is on disk.", "Tools like top and ps read it.", "'cat /proc/cpuinfo'. To change kernel settings permanently, use /etc/sysctl.d/ rather than /proc/sys."),
+      N("/root", "root", "r", "The home folder of the root (admin) account.", "Root only.", "Scripts run as root drop files here. It is not /, despite the name."),
+      N("/run", "run", "r", "Runtime data since boot (PID files, sockets). Kept in memory and wiped at reboot.", "Services.", "On RHEL's desktop, USB drives mount under /run/media/<user>."),
+      N("/snap", "snap", "r", "Mounted snap packages (read-only images) such as Firefox and App Center.", "snapd.", "'snap list' shows them. Remove with 'sudo snap remove <name>', never by deleting folders.", [], "u"),
+      N("/srv", "srv", "y", "Data this machine serves (web, FTP), by convention.", "Admins of web and file servers.", "Many admins keep websites in /var/www instead; both work, and SELinux labels differ on RHEL."),
+      N("/sys", "sys", "r", "A virtual view of hardware and drivers from the kernel.", "Tools and udev.", "'cat /sys/class/net/eth0/address' shows a NIC's MAC address."),
+      N("/tmp", "tmp", "g", "Scratch space for any user, cleaned automatically.", "Apps and scripts.", "Don't keep anything important here. Use /var/tmp for files that must survive a reboot."),
+      N("/usr", "usr", "r", "Installed programs, libraries and docs managed by the package manager.", "The package manager.", "Anything you put here by hand may be overwritten by the next update.", [
+        N("/usr/bin", "bin", "r", "Almost every command on the system.", "The package manager.", "'which python3' shows /usr/bin/python3."),
+        N("/usr/share", "share", "r", "Architecture-independent data: icons, docs, man pages, default configs.", "The package manager.", "Some vendors ship defaults in /usr/share and expect overrides in /etc."),
+        N("/usr/local", "local", "g", "Software you build or install by hand, outside the package manager.", "Admins and developers.", "Put in-house scripts in /usr/local/bin so they're on everyone's PATH and survive updates.")
+      ]),
+      N("/var", "var", "y", "Data that changes: logs, caches, databases, mail and print queues.", "Services write constantly; admins read logs.", "A full /var stops services from writing logs or databases. Check with 'sudo du -xh /var --max-depth=1'.", [
+        N("/var/log", "log", "y", "Log files.", "Services write them; admins read them.", "Read with 'less' or 'tail -f'. Don't delete active logs; logrotate handles rotation.", [
+          N("/var/log/syslog", "syslog", "y", "The general system log, written by rsyslog.", "Admins troubleshooting anything.", "'sudo tail -f /var/log/syslog', or 'journalctl -f', which works even without rsyslog.", [], "u"),
+          N("/var/log/auth.log", "auth.log", "y", "Logins, sudo use and SSH attempts.", "Admins and security tools.", "Failing SSH login: 'sudo grep sshd /var/log/auth.log | tail'. On RHEL it's /var/log/secure.", [], "u"),
+          N("/var/log/messages", "messages", "y", "The general system log (rsyslog). Fedora doesn't install rsyslog by default; use journalctl there.", "Admins troubleshooting anything.", "'sudo tail -f /var/log/messages' while restarting a service.", [], "r"),
+          N("/var/log/secure", "secure", "y", "Authentication events: logins, sudo, SSH.", "Admins and security tools.", "Failing SSH login: 'sudo grep sshd /var/log/secure | tail'. On Ubuntu it's /var/log/auth.log.", [], "r"),
+          N("/var/log/audit", "audit", "y", "Audit events, including SELinux denials (audit.log).", "auditd; admins chasing permission problems.", "'sudo ausearch -m avc -ts today' shows what SELinux blocked.", [], "r"),
+          N("/var/log/journal", "journal", "y", "The systemd journal (binary). Present on both.", "journald; read it with journalctl.", "'journalctl -u nginx --since \"1 hour ago\"' beats grepping text logs.")
+        ]),
+        N("/var/lib", "lib", "r", "Program state: package databases, containers, database files.", "Services and the package manager.", "Never delete /var/lib/dpkg or /var/lib/rpm. They are the package database."),
+        N("/var/cache", "cache", "g", "Re-creatable caches such as downloaded packages.", "Package managers and apps.", "Free space with 'sudo apt clean' or 'sudo dnf clean all'.")
+      ])
+    ]);
+
+    const mac = N("/", "/", "y", "The single root. The read-only System volume and the writable Data volume appear merged here.", "Everyone. macOS manages its layout.", "Finder hides most of this. Press Cmd+Shift+. to show hidden items.", [
+      N("/Applications", "Applications", "y", "Apps installed for all users (self-contained .app bundles). Apple's own apps appear here too.", "Users and installers; admins via MDM.", "Uninstall most apps by dragging to the Trash. Apps with background helpers need their own uninstaller.", [
+        N("/Applications/Utilities", "Utilities", "y", "Admin-type apps: Activity Monitor, Console, Disk Utility, Terminal.", "Admins and power users.", "Console here is the Mac's Event Viewer.")
+      ]),
+      N("/System", "System", "r", "The sealed, read-only system volume (Signed System Volume). Even root can't change it.", "Apple, through macOS updates only.", "If a guide tells you to edit something under /System, it is outdated.", [
+        N("/System/Applications", "Applications", "r", "Apple's built-in apps (Safari, System Settings), shown merged into /Applications.", "macOS updates.", "You can't delete Chess or Safari; they live here, not in /Applications."),
+        N("/System/Library", "Library", "r", "Core frameworks, drivers and system LaunchDaemons.", "macOS only.", "Apple's own background services are defined in /System/Library/LaunchDaemons.")
+      ]),
+      N("/Library", "Library", "y", "System-wide support files for all users: preferences, fonts, background services, app support.", "Installers, MDM and admins.", "Machine-wide app settings live here; per-user ones live in ~/Library.", [
+        N("/Library/LaunchDaemons", "LaunchDaemons", "y", "Background services that start at boot (plist files).", "Installers of agents and drivers; admins auditing persistence.", "Security review: look for unknown plists in /Library/LaunchDaemons and /Library/LaunchAgents."),
+        N("/Library/Preferences", "Preferences", "y", "Machine-wide preference .plist files.", "Apps, MDM profiles and admins.", "'defaults read /Library/Preferences/com.apple.loginwindow' shows login window settings.")
+      ]),
+      N("/Users", "Users", "y", "All user home folders.", "macOS creates them at account creation.", "Remove accounts in System Settings › Users & Groups, not by deleting folders.", [
+        N("/Users/<name>", "<name>", "g", "One user's home: Desktop, Documents, Downloads.", "The user.", "With iCloud Desktop & Documents on, these folders sync to iCloud.", [
+          N("/Users/<name>/Library", "~/Library", "y", "Hidden per-user preferences, caches, app support and logs.", "Apps; admins resetting a broken app.", "Reset one app: quit it, move ~/Library/Preferences/com.vendor.app.plist aside, then run 'killall cfprefsd'.")
+        ]),
+        N("/Users/Shared", "Shared", "g", "A folder every local user can read and write.", "Users and installers.", "Handy for a file all accounts on a shared Mac need.")
+      ]),
+      N("/Volumes", "Volumes", "y", "Mount point for every other disk, USB stick, disk image and network share.", "macOS on connect.", "Eject with Finder or 'diskutil eject /Volumes/Untitled'."),
+      N("/private", "private", "r", "Holds the real etc, var and tmp. /etc, /var and /tmp are links into here.", "macOS.", "That's why a path in an error may show /private/etc/hosts.", [
+        N("/private/etc", "etc", "y", "Unix config files: hosts, sudoers, pf.conf, ssh.", "Admins.", "Edit /etc/hosts with sudo, then flush DNS: 'sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder'."),
+        N("/private/var", "var", "y", "Logs (var/log), system databases (var/db) and per-user temp folders (var/folders).", "macOS and services.", "Most Mac logs are now in the unified log; read them with Console or 'log show'."),
+        N("/private/tmp", "tmp", "g", "Scratch space, cleared at reboot.", "Apps and scripts.", "Each user also gets a private temp folder; 'echo $TMPDIR' shows it.")
+      ]),
+      N("/usr", "usr", "r", "Unix programs and libraries, protected by System Integrity Protection, except /usr/local.", "macOS updates only.", "Even 'sudo' can't write to /usr/bin; that's SIP working.", [
+        N("/usr/local", "local", "g", "Writable spot for admin-installed tools; Homebrew's location on Intel Macs.", "Admins and Homebrew.", "Put in-house scripts in /usr/local/bin.")
+      ]),
+      N("/bin", "bin", "r", "Core Unix commands (ls, cp, zsh). Protected by SIP.", "macOS only.", "Default shell is /bin/zsh."),
+      N("/sbin", "sbin", "r", "Core admin commands (mount, ping). Protected by SIP.", "macOS only.", "Same idea as Linux /sbin."),
+      N("/opt", "opt", "y", "Optional add-on software.", "Package managers.", "Created when Homebrew is installed on Apple silicon.", [
+        N("/opt/homebrew", "homebrew", "y", "Homebrew on Apple silicon, kept apart from system files.", "brew.", "'brew doctor' checks it. 'brew shellenv' in ~/.zprofile puts it on your PATH.")
+      ])
+    ]);
+    return { win: win, lin: lin, mac: mac };
+  }
+
+  toolData() {
+    const rows = [];
+    const R = (n, src, cat, what, u, r, m, rate, st, ex) => rows.push({ n: n, src: src, cat: cat, what: what, u: u, r: r, m: m, rate: rate, st: st, ex: ex });
+    const S = "=";
+    R("Administrative Tools", "cp", "sys", "Old name for the folder of admin consoles. Windows 11 renamed it Windows Tools.", ["See Windows Tools. No single admin folder; GNOME groups admin apps in the 'Utilities' app folder.", ""], ["See Windows Tools. The Cockpit web console is Red Hat's one-stop admin GUI.", ""], ["See Windows Tools: /Applications/Utilities.", ""], "PDP", "renamed|Renamed to Windows Tools in Windows 11 22H2+; it no longer appears under this name.", "Old KB articles that say 'open Administrative Tools' mean Windows Tools today.");
+    R("AutoPlay", "cp", "hw", "Chooses what happens when you insert a USB drive, memory card or phone.", ["Settings › Apps › Default Apps (removable media options)", "gsettings set org.gnome.desktop.media-handling autorun-never true"], S, ["No AutoPlay. Image Capture sets what opens when a camera or phone connects.", ""], "DDP", "moved|Also in Settings › Bluetooth & devices › AutoPlay.", "Kiosk hardening: turn AutoPlay off for all drives with Intune or GPO; on GNOME, set autorun-never and lock it with dconf.");
+    R("Backup and Restore (Windows 7)", "cp", "sto", "Legacy full-system image and file backups.", ["Backups app (Déjà Dup), install if missing", "rsync -a; tar; Timeshift (optional) for system snapshots"], ["No built-in backup GUI", "rsync; tar; Relax-and-Recover (rear) for bare-metal images"], ["System Settings › General › Time Machine", "tmutil startbackup; tmutil listbackups"], "PPD", "deprecated|Deprecated: still present but no longer developed. Microsoft points to Windows Backup and File History.", "Restoring an old Windows 7-format image still works from WinRE › System Image Recovery.");
+    R("BitLocker Drive Encryption", "cp", "sec", "Encrypts whole drives so data is unreadable if the device is stolen.", ["Encrypt at install (LUKS) under the installer's advanced options; Disks app shows status", "lsblk -f; sudo cryptsetup status <name>"], ["Encrypt at install (LUKS2); Cockpit › Storage manages encrypted volumes", "cryptsetup; clevis luks bind (TPM2 or Tang auto-unlock)"], ["System Settings › Privacy & Security › FileVault", "fdesetup status; sudo fdesetup enable"], "DDD", "note|Pro, Enterprise and Education only. Home gets 'Device encryption' in Settings › Privacy & security.", "Escrow recovery keys centrally: BitLocker to Entra ID via Intune, FileVault personal recovery key to Intune, LUKS via Clevis/Tang or your password vault.");
+    R("Color Management", "cp", "hw", "Assigns color profiles (ICC) to monitors and printers.", ["Settings › Color", "colormgr (colord)"], S, ["ColorSync Utility; System Settings › Displays › Color profile", ""], "DDD", "", "A calibrated monitor looks wrong after a dock swap: re-assign its ICC profile for that display.");
+    R("Credential Manager", "cp", "sec", "Stores saved passwords for websites, file shares and apps.", ["Passwords and Keys app (GNOME Keyring)", "secret-tool lookup service <name>"], S, ["Keychain Access (website passwords also in the Passwords app)", "security find-generic-password -s <name>"], "DDD", "", "Mapped drive keeps prompting: delete the stale saved login ('cmdkey /list', 'cmdkey /delete:server'); on a Mac remove it in Keychain Access.");
+    R("Date and Time", "cp", "sys", "Sets the clock, time zone and internet time sync.", ["Settings › System › Date & Time", "timedatectl set-timezone America/Los_Angeles"], ["Settings › Date & Time; Cockpit › Overview › System time", "timedatectl; chronyc sources"], ["System Settings › General › Date & Time", "sudo systemsetup -settimezone America/Los_Angeles"], "DDD", "moved|Mostly duplicated in Settings › Time & language.", "Kerberos or AD sign-ins fail when clocks drift more than 5 minutes: check 'w32tm /query /status', 'timedatectl', or 'sntp time.apple.com'.");
+    R("Default Programs", "cp", "sys", "Chooses which app opens each file type or link.", ["Settings › Apps › Default Apps", "xdg-mime default firefox.desktop x-scheme-handler/https"], S, ["Finder › Get Info › Open with › Change All; default browser in Desktop & Dock", ""], "DDP", "moved|Opens Settings › Apps › Default apps.", "PDFs open in the wrong app for everyone: push a default-app XML with Intune, or a mimeapps.list default on Linux.");
+    R("Device Manager", "cp", "hw", "Lists hardware and lets you update, roll back or disable drivers.", ["No GUI device manager; 'Additional Drivers' in Software & Updates for proprietary drivers", "lspci -k; lsusb; sudo lshw -short; sudo ubuntu-drivers install"], ["No GUI device manager; Cockpit › Overview › Hardware details lists PCI devices", "lspci -k; lsusb; lsmod; modinfo <module>"], ["System Information app (read-only). macOS manages drivers itself.", "system_profiler SPUSBDataType; kmutil showloaded"], "PPP", "", "Unknown network card: Device Manager › Details › Hardware Ids. On Linux 'lspci -nnk' shows the ID and which driver claimed it.");
+    R("Devices and Printers", "cp", "hw", "Shows printers, scanners and Bluetooth devices.", ["Settings › Printers and Settings › Bluetooth; CUPS web page at http://localhost:631", "lpstat -p; lpadmin; bluetoothctl"], S, ["System Settings › Printers & Scanners and Bluetooth", "lpstat -p; lpadmin"], "DDD", "moved|Now redirects to Settings › Bluetooth & devices.", "Add a network printer driverless: 'lpadmin -p Front -E -v ipp://10.0.0.50/ipp/print -m everywhere' works on Linux and macOS.");
+    R("Ease of Access Center", "cp", "sys", "Accessibility settings: magnifier, narrator, high contrast.", ["Settings › Accessibility; Orca screen reader", ""], S, ["System Settings › Accessibility (VoiceOver, Zoom)", ""], "DDD", "moved|Redirects to Settings › Accessibility.", "Screen magnifier for a low-vision user: Win+Plus on Windows, Super+Alt+8 on GNOME, Option+Cmd+8 on Mac.");
+    R("File Explorer Options", "cp", "sys", "Folder view settings: hidden files, file extensions, privacy.", ["Files › Preferences; show hidden files with Ctrl+H", ""], S, ["Finder › Settings; show hidden files with Cmd+Shift+.", "defaults write com.apple.finder AppleShowAllFiles -bool true; killall Finder"], "DDD", "", "Show file extensions so 'invoice.pdf.exe' stands out. On a Mac: Finder › Settings › Advanced › Show all filename extensions.");
+    R("File History", "cp", "sto", "Keeps earlier versions of files in your user folders.", ["Backups app (Déjà Dup): versioned home-folder backups", "deja-dup --backup"], ["No built-in GUI", "rsync or borg on a systemd timer"], ["Time Machine", "tmutil listbackups"], "DPD", "", "A user overwrote a spreadsheet: restore yesterday's copy from File History, Déjà Dup, or Time Machine.");
+    R("Fonts", "cp", "sys", "Installs, previews and removes fonts.", ["Fonts app; per-user fonts in ~/.local/share/fonts", "fc-list; fc-cache -f"], S, ["Font Book; ~/Library/Fonts", ""], "DDD", "moved|Also in Settings › Personalization › Fonts.", "A company font for all users: C:\\Windows\\Fonts, /usr/local/share/fonts (then 'fc-cache -f'), or /Library/Fonts.");
+    R("Indexing Options", "cp", "perf", "Controls which folders Windows Search indexes.", ["Settings › Search (choose folders; indexer is LocalSearch, formerly Tracker)", "localsearch status"], S, ["System Settings › Spotlight (and its privacy list)", "mdutil -s /; sudo mdutil -E /"], "DDD", "", "Search is missing results: rebuild the index (Indexing Options › Advanced › Rebuild, or 'sudo mdutil -E /' on a Mac).");
+    R("Internet Options", "cp", "net", "Legacy proxy, security-zone and certificate settings used by many Windows apps.", ["Settings › Network › Proxy; browsers have their own settings", "/etc/environment (https_proxy=...)"], ["Settings › Network › Proxy", "/etc/environment; proxy= in /etc/dnf/dnf.conf"], ["System Settings › Network › (service) › Details › Proxies", "networksetup -setautoproxyurl Wi-Fi http://pac.example/proxy.pac"], "PPP", "deprecated|Internet Explorer is retired, but this dialog still controls proxy and zone settings for WinINET apps.", "Cloud proxy PAC file (for example Broadcom WSS): Internet Options › LAN settings › automatic configuration script. Check WinHTTP separately with 'netsh winhttp show proxy'.");
+    R("Keyboard", "cp", "hw", "Key repeat speed and cursor blink rate.", ["Settings › Keyboard; repeat rate under Accessibility › Typing", "localectl set-keymap us"], S, ["System Settings › Keyboard", "defaults write -g KeyRepeat -int 2"], "DDD", "", "Wrong layout at the login screen: 'sudo localectl set-keymap' sets it system-wide, not just for one user.");
+    R("Mouse", "cp", "hw", "Button swap, pointer speed and scrolling.", ["Settings › Mouse & Touchpad", ""], S, ["System Settings › Mouse / Trackpad", ""], "DDD", "moved|Being migrated: most options are now in Settings › Bluetooth & devices › Mouse.", "Left-handed user: swap primary buttons in mouse settings on all three.");
+    R("Network and Sharing Center", "cp", "net", "Shows connections and adapters; sets sharing and network profiles.", ["Settings › Network / Wi-Fi; Settings › System › Sharing", "nmcli (Desktop); netplan and networkctl (Server); ip a; resolvectl status"], ["Settings › Network; Cockpit › Networking", "nmcli; nmtui; ip a"], ["System Settings › Network; General › Sharing", "networksetup -listallnetworkservices; ifconfig; scutil --dns"], "DDD", "moved|Settings › Network & internet › Advanced network settings now covers most of it.", "Find the active IP and DNS: 'ipconfig /all'; 'ip -br a' and 'resolvectl status' (Ubuntu); 'nmcli dev show' (RHEL); 'scutil --dns' (Mac).");
+    R("Phone and Modem", "cp", "net", "Dialing rules and settings for dial-up or fax modems.", ["No GUI; ModemManager handles cellular and serial modems", "mmcli -L"], S, ["No equivalent: macOS no longer supports dial-up modems", ""], "PPN", "deprecated|Legacy; rarely used.", "A laptop's cellular card is managed by ModemManager on Linux ('mmcli -m 0') and by Settings › Cellular on Windows.");
+    R("Power Options", "cp", "hw", "Power plans, sleep timers and what the lid or power button does.", ["Settings › Power", "powerprofilesctl set performance; sudo systemctl mask sleep.target"], ["Settings › Power; Cockpit › Overview › Performance profile", "tuned-adm profile throughput-performance"], ["System Settings › Battery (laptops) or Energy (desktops)", "pmset -g; sudo pmset -a sleep 0"], "DDD", "moved|Main options are in Settings › System › Power & battery; advanced plan settings remain here.", "Keep a shared workstation awake: 'powercfg /change standby-timeout-ac 0'; 'sudo systemctl mask sleep.target suspend.target'; 'sudo pmset -a sleep 0'.");
+    R("Programs and Features", "cp", "sys", "Uninstalls apps and turns Windows features on or off.", ["App Center (snaps and debs)", "apt list --installed; sudo apt remove <pkg>; snap list"], ["GNOME Software; Cockpit › Software Updates", "dnf list --installed; sudo dnf remove <pkg>; flatpak list"], ["Drag the app from /Applications to the Trash; General › Storage › Applications", "pkgutil --pkgs; sudo pkgutil --forget <id>"], "DDP", "moved|Settings › Apps › Installed apps is the main view; 'Turn Windows features on or off' still lives here.", "Software inventory: 'winget list'; 'dpkg -l' (Ubuntu); 'rpm -qa' (RHEL); 'system_profiler SPApplicationsDataType' (Mac).");
+    R("Recovery", "cp", "tro", "System Restore, recovery drives and advanced startup.", ["GRUB › Advanced options › recovery mode; reinstall from USB (no 'Reset this PC')", "sudo dpkg --configure -a"], ["GRUB rescue kernel; boot ISO › Troubleshooting › rescue mode", "rd.break or systemd.unit=emergency.target at boot"], ["macOS Recovery (hold the power button on Apple silicon); Erase All Content and Settings", ""], "PPD", "moved|Reset this PC and Advanced startup are in Settings › System › Recovery; this page keeps System Restore links.", "Locked-out admin password: Windows via WinRE (BitLocker key needed); RHEL via rd.break; Mac via Recovery › Terminal › 'resetpassword'.");
+    R("Region", "cp", "sys", "Date, time, number and currency formats.", ["Settings › System › Region & Language", "localectl set-locale LANG=en_US.UTF-8"], S, ["System Settings › General › Language & Region", "defaults read -g AppleLocale"], "DDD", "moved|Mostly in Settings › Time & language.", "Dates show DD/MM for a US user: fix the regional format, not the display language.");
+    R("RemoteApp and Desktop Connections", "cp", "net", "Subscribes to company remote desktops and published apps (RDS feeds).", ["Remmina connects to RDP hosts but can't subscribe to feeds", "xfreerdp /v:host /u:user"], ["Remmina or GNOME Connections (Flathub/EPEL); no feed subscription", "xfreerdp"], ["No built-in client; Microsoft's Windows App (App Store) subscribes to feeds", ""], "PPP", "deprecated|Being replaced by Microsoft's Windows App for Azure Virtual Desktop, Windows 365 and RDS.", "Mac users needing published RemoteApps: install Windows App and add the workspace feed URL.");
+    R("Security and Maintenance", "cp", "sec", "Summary of security and maintenance alerts; UAC level.", ["Software Updater; Settings › Privacy & Security › Device Security", "sudo pro status; fwupdmgr security"], ["Cockpit › Overview health card (updates, Insights)", "dnf updateinfo list --security; insights-client"], ["System Settings › General › Software Update; Privacy & Security", "softwareupdate -l"], "PPP", "", "Patch spot check: 'apt list --upgradable'; 'dnf updateinfo list --security'; 'softwareupdate -l'.");
+    R("Sound", "cp", "hw", "Playback and recording devices, levels and sound scheme.", ["Settings › Sound", "wpctl status; pactl list sinks short"], S, ["System Settings › Sound; Audio MIDI Setup", ""], "DDD", "", "Headset mic not picked up in calls: choose the input in Sound settings, then again inside the calling app.");
+    R("Speech Recognition", "cp", "sys", "Voice dictation and voice control.", ["No built-in dictation or voice control (third-party only)", ""], S, ["System Settings › Accessibility › Voice Control; Keyboard › Dictation", ""], "NND", "removed|Windows Speech Recognition was removed (2024) and replaced by Voice access in Settings › Accessibility › Speech.", "A hands-free user: Voice access on Windows, Voice Control on Mac. Linux needs third-party tools.");
+    R("Storage Spaces", "cp", "sto", "Pools several drives into one, with mirroring or parity.", ["Disks app (basic); RAID, LVM and ZFS are command-line", "mdadm; vgcreate / lvcreate; zpool"], ["Cockpit › Storage (RAID, LVM, Stratis pools)", "mdadm; LVM; stratis pool create"], ["Disk Utility › File › RAID Assistant", "diskutil appleRAID create mirror ..."], "DDP", "moved|Also in Settings › System › Storage › Advanced storage settings.", "Mirror two data disks: Storage Spaces two-way mirror ≈ mdadm RAID 1 or LVM raid1 ≈ Disk Utility mirrored set.");
+    R("Sync Center", "cp", "sto", "Syncs Offline Files from network shares.", ["No equivalent: Offline Files is Windows-only SMB caching", "rsync or a Nextcloud client as a substitute"], S, ["No equivalent for SMB shares; cloud File Providers ('Keep downloaded') are similar for cloud files", ""], "NNP", "deprecated|Offline Files is legacy; Microsoft recommends OneDrive Files On-Demand.", "Laptop users who need a share offline: move that data to OneDrive or SharePoint.");
+    R("System", "cp", "sys", "Basic PC info: edition, CPU, RAM, computer name.", ["Settings › System › About", "hostnamectl; lsb_release -a; uname -r"], ["Settings › About; Cockpit › Overview", "hostnamectl; cat /etc/redhat-release; subscription-manager status"], ["System Settings › General › About", "sw_vers; system_profiler SPHardwareDataType"], "DDD", "moved|Opens Settings › System › About.", "Rename a machine: 'Rename-Computer'; 'sudo hostnamectl set-hostname web01'; 'sudo scutil --set HostName web01'.");
+    R("Taskbar and Navigation", "cp", "sys", "Taskbar behaviour and pinned items.", ["Settings › Ubuntu Desktop (dock position, auto-hide)", ""], ["No taskbar or dock by default (GNOME Activities); Settings › Multitasking", ""], ["System Settings › Desktop & Dock", "defaults write com.apple.dock autohide -bool true; killall Dock"], "DPD", "moved|Opens Settings › Personalization › Taskbar.", "Pin a business app for everyone: taskbar layout via Intune; dconf favourites on GNOME; Dock via a configuration profile on Mac.");
+    R("Troubleshooting", "cp", "tro", "Guided fix-it wizards for common problems.", ["No wizards; report bugs with apport", "journalctl -xe; systemctl --failed; ubuntu-bug <pkg>"], ["Cockpit › Diagnostic reports (builds an sos report); RHEL Lightspeed command-line assistant", "sos report; journalctl -xe"], ["Wireless Diagnostics (Option-click the Wi-Fi menu); Apple Diagnostics at startup", ""], "PPP", "removed|Legacy troubleshooters were retired (2024–2025); what's left redirects to the Get Help app.", "Opening a vendor case: Get Help logs on Windows; attach an sos report on RHEL; run sysdiagnose on a Mac.");
+    R("User Accounts", "cp", "usr", "Creates and changes local accounts and passwords.", ["Settings › System › Users", "sudo adduser jdoe; sudo usermod -aG sudo jdoe"], ["Settings › Users; Cockpit › Accounts", "sudo useradd jdoe; sudo usermod -aG wheel jdoe"], ["System Settings › Users & Groups", "sudo sysadminctl -addUser jdoe -admin"], "DDD", "moved|Mostly in Settings › Accounts; UAC level and some legacy options remain here.", "Make someone a local admin: Administrators group on Windows, 'sudo' group on Ubuntu, 'wheel' on RHEL, 'admin' on Mac.");
+    R("Windows Defender Firewall", "cp", "sec", "Turns the firewall on or off and allows apps through.", ["No GUI by default (gufw optional); ufw is installed but off", "sudo ufw enable; sudo ufw status verbose"], ["Cockpit › Networking › Firewall; firewall-config", "firewall-cmd --state; firewall-cmd --list-all"], ["System Settings › Network › Firewall (app-based, inbound only)", "/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate"], "DDP", "", "Is the firewall on? 'Get-NetFirewallProfile'; 'sudo ufw status'; 'firewall-cmd --state'; socketfilterfw on Mac.");
+    R("Windows Mobility Center", "cp", "hw", "Laptop quick controls: brightness, volume, battery, presentation mode.", ["Quick Settings menu (top-right corner)", ""], S, ["Control Center (menu bar)", ""], "DDD", "note|Laptops and tablets only; most controls also live in Quick Settings.", "Presenting: Windows presentation settings ≈ Do Not Disturb on GNOME ≈ Focus on Mac.");
+    R("Windows Tools", "cp", "sys", "Folder of admin consoles, plus Command Prompt and PowerShell shortcuts.", ["No single admin folder; admin apps sit in 'Utilities'; most admin work is command-line", ""], ["Cockpit web console at https://<host>:9090", "sudo systemctl enable --now cockpit.socket"], ["/Applications/Utilities (Activity Monitor, Console, Disk Utility, Terminal)", ""], "PDP", "renamed|Replaced Administrative Tools in Windows 11 22H2.", "Manage a headless server from a browser with Cockpit. It's also in Ubuntu's repos: 'sudo apt install cockpit'.");
+    R("Work Folders", "cp", "sto", "Syncs work files with a Windows Server Work Folders share.", ["No equivalent: needs the Windows Server Work Folders role", ""], S, ["No equivalent", ""], "NNN", "deprecated|Deprecated (2024); Microsoft recommends OneDrive for work or school.", "Move remaining Work Folders users to OneDrive Known Folder Move.");
+
+    R("Character Map", "wt", "sys", "Finds and copies special characters and symbols.", ["Characters app", "Ctrl+Shift+U, then the hex code"], S, ["Character Viewer (Ctrl+Cmd+Space)", ""], "DDD", "", "Type an em dash: Alt+0151 on Windows; Ctrl+Shift+U 2014 on GNOME; Option+Shift+hyphen on Mac.");
+    R("Command Prompt", "wt", "sys", "The classic text command shell (cmd.exe).", ["Terminal app with the bash shell", "bash"], S, ["Terminal app with the zsh shell", "zsh"], "DDD", "note|Windows Terminal is now the default host; cmd.exe still ships.", "A .bat script becomes a .sh script with a '#!/bin/bash' first line and 'chmod +x'.");
+    R("Component Services", "wt", "sys", "Configures COM+, DCOM and distributed transactions.", ["No equivalent: COM+ and DCOM are Windows-only; D-Bus is the nearest system", "busctl list"], S, ["No equivalent: macOS uses XPC and launchd", ""], "NNN", "", "DCOM permission warnings (Event 10016) have no Linux or Mac counterpart.");
+    R("Computer Management", "wt", "sys", "One console for disks, shares, users, services and logs.", ["No single console; Settings, Disks, Logs and System Monitor are separate", "systemctl; journalctl; lsblk; getent passwd"], ["Cockpit covers the same ground: logs, storage, accounts, services, networking", ""], ["Separate apps: Disk Utility, Console, Users & Groups", ""], "PDP", "", "Remote triage: Computer Management › Connect to another computer ≈ adding hosts to one Cockpit dashboard.");
+    R("Defragment and Optimize Drives", "wt", "sto", "Defragments hard disks and TRIMs SSDs on a schedule.", ["Not needed on ext4 SSDs; a weekly TRIM timer runs automatically", "systemctl status fstrim.timer; sudo fstrim -av"], ["Same idea; XFS rarely needs defragmenting", "sudo systemctl enable --now fstrim.timer; xfs_fsr"], ["No equivalent needed: APFS handles TRIM and optimisation automatically", ""], "PPN", "", "SSD slow after large deletes: Optimize (TRIM) on Windows ≈ 'sudo fstrim -av' on Linux.");
+    R("Disk Cleanup", "wt", "sto", "Deletes temp files, old updates and other clutter.", ["Settings › Privacy & Security › File History & Trash; Disk Usage Analyzer", "sudo apt autoremove; sudo apt clean; sudo journalctl --vacuum-time=14d"], ["No GUI cleaner", "sudo dnf autoremove; sudo dnf clean all; sudo journalctl --vacuum-size=500M"], ["System Settings › General › Storage (recommendations)", ""], "PPD", "deprecated|Being phased out in favour of Settings › System › Storage › Cleanup recommendations and Storage Sense.", "Root disk full on Linux: 'sudo du -xh / --max-depth=1 | sort -h', then trim journals and package caches.");
+    R("Event Viewer", "wt", "tro", "Reads system, security and app logs.", ["Logs app (may need installing)", "journalctl -p err -b; journalctl -u ssh"], ["Cockpit › Logs", "journalctl -p err -b; journalctl -u sshd"], ["Console app", "log show --last 1h --predicate 'process == \"sshd\"'"], "DDD", "", "Unexpected reboot: Event IDs 41 and 6008 in the System log; on Linux 'journalctl --list-boots' then 'journalctl -b -1 -e'.");
+    R("iSCSI Initiator", "wt", "sto", "Connects to network block storage (SAN LUNs).", ["No GUI", "sudo iscsiadm -m discovery -t st -p 10.0.0.20 (package open-iscsi)"], ["Cockpit › Storage › iSCSI targets", "iscsiadm (package iscsi-initiator-utils)"], ["No equivalent: macOS has no built-in iSCSI initiator", ""], "DDN", "", "Attach a SAN LUN: discover the portal, log in, and the disk appears as /dev/sdX on Linux.");
+    R("Local Security Policy", "wt", "sec", "Password rules, audit policy and user rights on this PC.", ["No GUI; policy lives in config files", "/etc/login.defs; /etc/security/pwquality.conf; /etc/pam.d/; /etc/sudoers.d/"], ["No GUI; same files plus profile tools", "authselect; update-crypto-policies --show"], ["No GUI; managed with configuration profiles from MDM", "pwpolicy getaccountpolicies; sudo profiles list"], "PPP", "note|Not available on Windows Home.", "Require 14-character passwords: Intune or secpol on Windows; 'minlen = 14' in pwquality.conf on Linux; an MDM passcode payload on Mac.");
+    R("ODBC Data Sources (32-bit and 64-bit)", "wt", "sys", "Defines database connections (DSNs) that apps use.", ["No GUI; unixODBC", "odbcinst -j; /etc/odbcinst.ini; /etc/odbc.ini"], S, ["No built-in ODBC manager; install the vendor's driver and manager", ""], "DDN", "note|Two separate tools: 32-bit apps only see 32-bit DSNs.", "An app can't find its DSN: it's a 32-bit app, so create the DSN in the 32-bit ODBC tool.");
+    R("Performance Monitor", "wt", "perf", "Records performance counters over time.", ["No built-in GUI history", "sar (sysstat); vmstat 1; iostat -x 1"], ["Cockpit › Overview › metrics and history (PCP)", "pmstat; pmlogger; sar"], ["Activity Monitor (live only)", "vm_stat; iostat; sudo powermetrics"], "PDP", "", "Prove a nightly slowdown: a Performance Monitor data collector ≈ Cockpit's metrics history ≈ 'sar' reports.");
+    R("Print Management", "wt", "hw", "Manages print servers, queues and drivers.", ["CUPS web page at http://localhost:631; Settings › Printers", "lpadmin; lpstat -t; cancel -a"], S, ["System Settings › Printers & Scanners; CUPS web page (enable first)", "cupsctl WebInterface=yes; lpstat -t"], "DDP", "note|Pro and above. Microsoft has said Print Management and other classic tools will get a modernised look.", "Stuck print queue: restart the Spooler on Windows; 'cancel -a' then 'sudo systemctl restart cups' on Linux.");
+    R("Recovery Drive", "wt", "tro", "Creates a USB stick that can repair or reinstall Windows.", ["Startup Disk Creator (writes an Ubuntu ISO to USB)", "sudo dd if=ubuntu.iso of=/dev/sdX bs=4M status=progress"], ["No built-in USB writer; use Fedora Media Writer or dd with the RHEL boot ISO", "dd"], ["Bootable installer via Terminal", "sudo \"/Applications/Install macOS <name>.app/Contents/Resources/createinstallmedia\" --volume /Volumes/USB"], "PPP", "", "Keep one bootable USB per OS in the IT kit; check it each major release.");
+    R("Registry Editor", "wt", "sys", "Edits the registry, the central database of Windows settings.", ["No equivalent: settings are plain-text files in /etc and ~/.config. dconf is the nearest registry-like store, for desktop settings only.", "gsettings get/set; dconf dump /"], S, ["No equivalent: settings are .plist files in /Library/Preferences and ~/Library/Preferences", "defaults read/write; plutil -p file.plist"], "NNN", "note|Microsoft has said Registry Editor will get a modernised look.", "Where would HKLM\\SOFTWARE\\Vendor be? Usually /etc/<vendor>/ on Linux and /Library/Preferences/com.vendor.app.plist on Mac.");
+    R("Resource Monitor", "wt", "perf", "Live per-process CPU, memory, disk and network use.", ["System Monitor (Resources tab)", "top; htop; ss -tunap"], ["System Monitor; Cockpit › Overview metrics", "top; ss -tunap"], ["Activity Monitor (CPU, Memory, Energy, Disk, Network)", "top -o cpu; nettop; sudo fs_usage"], "DDD", "", "Which process holds port 443? resmon › Network › Listening Ports; 'sudo ss -ltnp | grep :443'; 'sudo lsof -iTCP:443 -sTCP:LISTEN'.");
+    R("Services", "wt", "sys", "Starts, stops and sets start-up type for background services.", ["No GUI by default", "systemctl status|restart|enable <unit>"], ["Cockpit › Services", "systemctl (same commands)"], ["No GUI; background items in General › Login Items & Extensions", "sudo launchctl list; sudo launchctl kickstart -k system/<label>"], "DDP", "", "A service won't start: Services plus Event Viewer ≈ 'systemctl status x' plus 'journalctl -u x -e'.");
+    R("System Configuration", "wt", "tro", "Boot options, safe mode and start-up services (msconfig).", ["Startup Applications app; GRUB options in /etc/default/grub", "sudo update-grub; systemctl disable <unit>"], ["No GUI", "sudo grubby --update-kernel=ALL --args=...; systemctl set-default multi-user.target"], ["General › Login Items & Extensions; Startup Security Utility in Recovery", ""], "PPP", "", "Clean boot to rule out start-up apps ≈ boot to multi-user.target on Linux ≈ Safe Mode on Mac.");
+    R("System Information", "wt", "hw", "Detailed hardware and software inventory (msinfo32).", ["Settings › System › About (summary only)", "sudo lshw -short; sudo dmidecode -t system; lscpu"], ["Cockpit › Overview › View hardware details", "sudo dmidecode -t system; lscpu"], ["System Information app", "system_profiler SPHardwareDataType"], "PDD", "", "Serial number for a warranty claim: 'Get-CimInstance Win32_BIOS' (wmic is gone); 'sudo dmidecode -s system-serial-number'; 'system_profiler SPHardwareDataType'.");
+    R("Task Manager", "wt", "perf", "Shows running apps and processes; ends frozen ones.", ["System Monitor", "top; htop; pkill <name>"], S, ["Activity Monitor; Force Quit (Option+Cmd+Esc)", "top; killall <app>"], "DDD", "", "Frozen app: Ctrl+Shift+Esc on Windows; System Monitor or 'pkill -f appname' on Linux; Option+Cmd+Esc on Mac.");
+    R("Task Scheduler", "wt", "sys", "Runs scripts and programs on a schedule or trigger.", ["No GUI", "crontab -e; systemctl list-timers"], ["Cockpit › Services › Timers (create timers)", "crontab -e; systemd timers"], ["No GUI", "launchd plist in /Library/LaunchDaemons; sudo launchctl bootstrap system <plist>"], "DDD", "", "Nightly 2 AM job: 'schtasks /create /sc daily /st 02:00'; '0 2 * * * /opt/scripts/job.sh' in crontab; StartCalendarInterval in a launchd plist.");
+    R("Windows Defender Firewall with Advanced Security", "wt", "sec", "Detailed inbound and outbound rules, profiles and IPsec.", ["No GUI", "ufw (front end to nftables); nft list ruleset; strongSwan for IPsec"], ["Cockpit › Networking › Firewall; firewall-config", "firewall-cmd --add-rich-rule=...; Libreswan for IPsec"], ["No GUI for rules", "pf: /etc/pf.conf; sudo pfctl -sr"], "DDP", "", "Allow SSH only from the office subnet: 'sudo ufw allow from 10.10.0.0/16 to any port 22', or a firewalld rich rule on RHEL.");
+    R("Windows Memory Diagnostic", "wt", "tro", "Tests RAM for faults at the next restart.", ["Memtest86+ entry in the GRUB menu (if installed)", "memtester"], ["No bundled memory test; use vendor diagnostics or a Memtest86+ USB", ""], ["Apple Diagnostics: hold the power button at startup, then Cmd+D", ""], "DPD", "", "Random blue screens or kernel panics: test RAM before reimaging.");
+    R("Remote Desktop Connection", "wt", "net", "RDP client for connecting to another computer.", ["Remmina (RDP and VNC); host side: Settings › System › Remote Desktop", "xfreerdp /v:host /u:user"], ["GNOME Connections or Remmina (Flathub/EPEL); host side: GNOME Remote Desktop", "xfreerdp"], ["Screen Sharing app (Mac-to-Mac); RDP needs Microsoft's Windows App", ""], "DDP", "note|Still included; Microsoft steers cloud PC and AVD users to the Windows App.", "RDP into a Linux desktop: turn on Remote Desktop in GNOME Settings, then connect from Windows with mstsc.");
+    R("Windows PowerShell", "wt", "sys", "Object-based shell and scripting language (version 5.1).", ["Terminal with bash; PowerShell 7 from snap or Microsoft's repo", "sudo snap install powershell --classic"], ["Terminal with bash; PowerShell 7 from packages.microsoft.com", "sudo dnf install powershell"], ["Terminal with zsh; PowerShell 7 via Homebrew", "brew install powershell"], "DDD", "note|Ships Windows PowerShell 5.1; PowerShell 7 is a separate install.", "Manage Entra ID or Exchange Online from a Mac or Linux box: install pwsh, then the Microsoft Graph and ExchangeOnlineManagement modules.");
+    R("Windows PowerShell ISE", "wt", "sys", "Simple editor and debugger for PowerShell scripts.", ["No built-in IDE; VS Code (snap) is the usual choice", ""], ["VS Code from Microsoft's repo", ""], ["VS Code", ""], "PPP", "deprecated|No longer developed; Microsoft recommends VS Code with the PowerShell extension.", "Move script work to VS Code on every OS so the team shares one editor setup.");
+    R("Quick Assist", "wt", "tro", "Lets a helper view or control your screen with a code.", ["Settings › System › Remote Desktop / Sharing; no help-desk invite flow", ""], S, ["Screen Sharing app (invite by Apple Account or hostname)", ""], "PPP", "note|Now a Microsoft Store app; Intune Remote Help is the managed option.", "Supporting a Mac user remotely: Screen Sharing for quick help, or your RMM tool for managed fleets.");
+    R("Steps Recorder", "wt", "tro", "Recorded click-by-click screenshots of a problem.", ["Screenshot tool (Print Screen; Ctrl+Shift+Alt+R records the screen)", ""], S, ["Screenshot app (Cmd+Shift+5 records the screen)", ""], "PPP", "removed|Deprecated and removed from current Windows 11 builds; use Snipping Tool screen recording.", "Ask users for a short screen recording instead of Steps Recorder output.");
+    R("Windows Fax and Scan", "wt", "hw", "Scans documents and sends faxes through a modem.", ["Document Scanner app (no fax)", "scanimage -L"], S, ["Image Capture (no fax)", ""], "PPP", "", "Scanner not detected: test with 'scanimage -L' on Linux or Image Capture on Mac before reinstalling drivers.");
+    return rows;
+  }
+
+  cmpData() {
+    return [
+      { topic: "Package manager", u: "apt on top of dpkg (.deb packages). Snaps are also preinstalled.", uc: "sudo apt update && sudo apt install nginx", r: "dnf on top of rpm (.rpm packages). 'yum' is an alias for dnf. Flatpak for desktop apps.", rc: "sudo dnf install nginx", f: "Same dnf/rpm on all three. Fedora uses the newer dnf5." },
+      { topic: "Firewall", u: "ufw, installed but turned off by default.", uc: "sudo ufw allow 22/tcp && sudo ufw enable", r: "firewalld, on by default, organised into zones.", rc: "sudo firewall-cmd --permanent --add-service=https && sudo firewall-cmd --reload", f: "firewalld on all three." },
+      { topic: "Mandatory access control", u: "AppArmor: per-program profiles in /etc/apparmor.d.", uc: "sudo aa-status", r: "SELinux, enforcing by default: labels on every file and process.", rc: "getenforce; sudo ausearch -m avc -ts recent; sudo restorecon -Rv /var/www", f: "SELinux enforcing on all three." },
+      { topic: "Network configuration", u: "netplan YAML in /etc/netplan. Server renders to systemd-networkd; Desktop hands off to NetworkManager.", uc: "sudo netplan try", r: "NetworkManager keyfiles. Old ifcfg network-scripts are no longer supported.", rc: "nmcli con mod eth0 ipv4.addresses 10.0.0.10/24 ipv4.method manual && nmcli con up eth0", f: "NetworkManager on all three." },
+      { topic: "Service config files", u: "/etc/default (grub, ufw, keyboard)", uc: "/etc/default/grub", r: "/etc/sysconfig for service options (RHEL also has /etc/default/grub).", rc: "/etc/sysconfig/", f: "Same as RHEL." },
+      { topic: "Log files", u: "/var/log/syslog and /var/log/auth.log (rsyslog), plus the journal.", uc: "sudo tail -f /var/log/auth.log", r: "/var/log/messages and /var/log/secure (rsyslog), /var/log/audit/audit.log, plus the journal.", rc: "sudo tail -f /var/log/secure", f: "Rocky/Alma match RHEL. Fedora has no rsyslog by default: journal only." },
+      { topic: "Admin GUI and fleet tools", u: "GNOME Settings; Landscape for fleet management. Cockpit is available from the repos.", uc: "sudo apt install cockpit", r: "Cockpit web console (port 9090); Red Hat Satellite for fleets; Red Hat Insights.", rc: "sudo systemctl enable --now cockpit.socket", f: "Cockpit on all three; Satellite and Insights are Red Hat-only." },
+      { topic: "Licensing and support", u: "Free. Optional Ubuntu Pro adds extended security updates, Livepatch and compliance tooling (free for personal use on a few machines).", uc: "sudo pro attach <token>", r: "Subscription needed for updates and support. Free Developer subscription for small use.", rc: "sudo rhc connect   (or subscription-manager register)", f: "Fedora, Rocky and AlmaLinux are free, with community support. No subscription-manager." },
+      { topic: "Release cycle and support length", u: "LTS every two years (April). 5 years standard, up to 10 with Ubuntu Pro (12–15 with the Legacy add-on). Interim releases every 6 months get 9 months.", uc: "", r: "Major release about every 3 years, minor releases about every 6 months. 10 years of support (full then maintenance), plus paid extended life.", rc: "", f: "Rocky/Alma follow RHEL's cycle. Fedora: new release every ~6 months, each supported ~13 months." },
+      { topic: "Default user and sudo", u: "Root account is locked. The first user is in the 'sudo' group. 26.04 ships the Rust-based sudo-rs as the default 'sudo'.", uc: "sudo usermod -aG sudo jdoe", r: "Installer can set a root password or lock root; 'Make this user administrator' adds them to 'wheel'. Root password SSH is off by default.", rc: "sudo usermod -aG wheel jdoe", f: "Same as RHEL ('wheel' group)." },
+      { topic: "Common service names", u: "ssh, apache2, cron", uc: "sudo systemctl restart ssh", r: "sshd, httpd, crond", rc: "sudo systemctl restart sshd", f: "Same as RHEL." },
+      { topic: "Default file system", u: "ext4 (ZFS optional in the installer)", uc: "", r: "XFS (Stratis for managed pools)", rc: "", f: "Rocky/Alma XFS; Fedora Workstation uses Btrfs." },
+      { topic: "Support diagnostics", u: "apport bug reports; sos is also packaged.", uc: "sudo sos report", r: "sos report for Red Hat cases; insights-client; the Lightspeed command-line assistant.", rc: "sudo sos report", f: "sos report on all three; Insights is Red Hat-only." }
+    ];
+  }
+
+  mapData() {
+    const dirs = [
+      { c: "System-wide settings", w: "Registry (HKLM) + C:\\ProgramData", u: "/etc", r: "/etc (+ /etc/sysconfig)", m: "/Library/Preferences + /etc" },
+      { c: "Per-user settings", w: "Registry (HKCU) + %APPDATA%", u: "~/.config, dot-files, dconf", r: "~/.config, dot-files, dconf", m: "~/Library/Preferences, ~/Library/Application Support" },
+      { c: "User home", w: "C:\\Users\\<name>", u: "/home/<name>", r: "/home/<name>", m: "/Users/<name>" },
+      { c: "Installed apps", w: "C:\\Program Files, Program Files (x86)", u: "/usr/bin, /snap, /opt", r: "/usr/bin, /opt", m: "/Applications" },
+      { c: "OS core files", w: "C:\\Windows, System32", u: "/usr (via /bin, /lib), /boot", r: "/usr (via /bin, /lib), /boot", m: "/System (sealed)" },
+      { c: "Logs", w: "Event Viewer (System32\\winevt\\Logs)", u: "/var/log (syslog, auth.log) + journal", r: "/var/log (messages, secure) + journal", m: "Unified log (Console, 'log show') + /var/log" },
+      { c: "Temp files", w: "%TEMP%, C:\\Windows\\Temp", u: "/tmp, /var/tmp", r: "/tmp, /var/tmp", m: "/private/tmp, $TMPDIR" },
+      { c: "Other drives / USB", w: "D:\\, E:\\ …", u: "/media/<user>/<label>, /mnt", r: "/run/media/<user>/<label>, /mnt", m: "/Volumes/<name>" },
+      { c: "Admin account home", w: "C:\\Users\\Administrator", u: "/root (account locked)", r: "/root", m: "/var/root (root disabled)" },
+      { c: "Hosts file", w: "C:\\Windows\\System32\\drivers\\etc\\hosts", u: "/etc/hosts", r: "/etc/hosts", m: "/etc/hosts (→ /private/etc/hosts)" },
+      { c: "Services at boot", w: "Services (HKLM\\SYSTEM\\…\\Services)", u: "/etc/systemd/system, /usr/lib/systemd/system", r: "/etc/systemd/system, /usr/lib/systemd/system", m: "/Library/LaunchDaemons" },
+      { c: "Per-user start-up", w: "shell:startup, HKCU\\…\\Run", u: "~/.config/autostart", r: "~/.config/autostart", m: "~/Library/LaunchAgents, Login Items" },
+      { c: "Fonts", w: "C:\\Windows\\Fonts", u: "/usr/share/fonts, ~/.local/share/fonts", r: "/usr/share/fonts, ~/.local/share/fonts", m: "/Library/Fonts, ~/Library/Fonts" },
+      { c: "Shared by all users", w: "C:\\Users\\Public", u: "/srv, /usr/share", r: "/srv, /usr/share", m: "/Users/Shared" },
+      { c: "Manually added software", w: "C:\\Program Files\\<vendor>", u: "/opt, /usr/local", r: "/opt, /usr/local", m: "/opt/homebrew, /usr/local" }
+    ];
+    const cards = [
+      { title: "Drive letters vs one root", w: "Every drive gets a letter (C:, D:) with its own tree.", l: "One tree starting at /. Extra disks are mounted into folders such as /mnt/data.", m: "One tree at /. Extra disks appear in /Volumes.", why: "Scripts that hard-code C:\\ need a real path rethink, not just a find-and-replace." },
+      { title: "Case sensitivity", w: "Not case-sensitive: Report.docx and report.docx are the same file.", l: "Case-sensitive: they are two different files.", m: "Not case-sensitive by default (APFS), but case-preserving.", why: "Copying a Linux folder to Windows or a Mac can silently merge files that differ only by case." },
+      { title: "Path separators", w: "Backslash: C:\\Users\\ross", l: "Forward slash: /home/ross", m: "Forward slash: /Users/ross", why: "PowerShell accepts / too, but many older Windows tools don't." },
+      { title: "Permissions model", w: "NTFS access lists with inheritance; UAC prompts for admin rights.", l: "Owner/group/other read-write-execute bits, optional ACLs, sudo, plus AppArmor (Ubuntu) or SELinux (RHEL).", m: "Unix permissions and ACLs, plus System Integrity Protection and privacy (TCC) prompts.", why: "On RHEL, correct file permissions can still be blocked by a wrong SELinux label." },
+      { title: "Where settings are stored", w: "The registry, plus files in ProgramData and AppData.", l: "Plain-text files in /etc and ~/.config (desktop settings in dconf).", m: ".plist files read and written with 'defaults'; MDM profiles override them.", why: "Linux config can be diffed, version-controlled and copied between servers." },
+      { title: "Hidden files", w: "A 'hidden' attribute on the file.", l: "Any name starting with a dot (.bashrc).", m: "Dot-names plus a hidden flag (~/Library uses the flag).", why: "'ls -a' shows dot-files; 'chflags hidden' or 'nohidden' toggles the Mac flag." },
+      { title: "What makes a file runnable", w: "Its extension (.exe, .bat, .ps1).", l: "The execute permission ('chmod +x'), regardless of name.", m: "Execute permission, plus .app bundles checked by Gatekeeper.", why: "A downloaded Linux script won't run until you make it executable." },
+      { title: "Admin elevation", w: "'Run as administrator' / UAC prompt.", l: "'sudo' before a command (Ubuntu: sudo group; RHEL: wheel group).", m: "'sudo' in Terminal, or an admin password prompt.", why: "Never log in as root for daily work on Linux; use sudo for single commands." },
+      { title: "Line endings", w: "CRLF (\\r\\n)", l: "LF (\\n)", m: "LF (\\n)", why: "A script edited on Windows can fail on Linux with '/bin/bash^M: bad interpreter'. Fix with 'dos2unix'." }
+    ];
+    const scen = [
+      { id: "ssh", title: "Logs for a failing SSH login", w: "Event Viewer › Applications and Services Logs › OpenSSH › Operational, and Security log event 4625.", wc: "Get-WinEvent -LogName 'OpenSSH/Operational' -MaxEvents 20", u: "/var/log/auth.log, or the journal for the 'ssh' service.", uc: "sudo journalctl -u ssh --since today", r: "/var/log/secure, or the journal for 'sshd'.", rc: "sudo journalctl -u sshd --since today", m: "Unified log (Console app, search 'sshd').", mc: "log show --last 1h --predicate 'process == \"sshd\"'" },
+      { id: "fw", title: "Open TCP 443 inbound", w: "Windows Defender Firewall with Advanced Security, or PowerShell.", wc: "New-NetFirewallRule -DisplayName HTTPS -Direction Inbound -Protocol TCP -LocalPort 443 -Action Allow", u: "ufw.", uc: "sudo ufw allow 443/tcp", r: "firewalld (or Cockpit › Networking › Firewall).", rc: "sudo firewall-cmd --permanent --add-service=https && sudo firewall-cmd --reload", m: "The built-in firewall is per-app, not per-port: allow the app.", mc: "sudo /usr/libexec/ApplicationFirewall/socketfilterfw --add /Applications/App.app" },
+      { id: "ip", title: "Set a static IP and DNS", w: "Settings › Network & internet › (adapter) › Edit, or PowerShell.", wc: "New-NetIPAddress -InterfaceAlias Ethernet -IPAddress 10.0.0.10 -PrefixLength 24 -DefaultGateway 10.0.0.1", u: "Edit /etc/netplan/*.yaml, then apply safely.", uc: "sudo netplan try", r: "nmcli (or Cockpit › Networking).", rc: "sudo nmcli con mod eth0 ipv4.method manual ipv4.addresses 10.0.0.10/24 ipv4.gateway 10.0.0.1 ipv4.dns 10.0.0.53", m: "System Settings › Network › Details › TCP/IP, or networksetup.", mc: "sudo networksetup -setmanual Ethernet 10.0.0.10 255.255.255.0 10.0.0.1" },
+      { id: "upd", title: "Install all updates", w: "Settings › Windows Update; winget for apps.", wc: "winget upgrade --all", u: "Software Updater, or apt.", uc: "sudo apt update && sudo apt full-upgrade", r: "Cockpit › Software Updates, or dnf.", rc: "sudo dnf upgrade --refresh", m: "System Settings › General › Software Update.", mc: "softwareupdate -ia" },
+      { id: "cpu", title: "Find what's using the CPU", w: "Task Manager (Ctrl+Shift+Esc) › sort by CPU.", wc: "Get-Process | Sort-Object CPU -Descending | Select-Object -First 10", u: "System Monitor, or top.", uc: "top -o %CPU", r: "System Monitor, Cockpit › Overview, or top.", rc: "top -o %CPU", m: "Activity Monitor › CPU tab.", mc: "top -o cpu" },
+      { id: "svc", title: "Restart the print service", w: "Services › Print Spooler › Restart.", wc: "Restart-Service Spooler", u: "systemctl.", uc: "sudo systemctl restart cups", r: "systemctl or Cockpit › Services.", rc: "sudo systemctl restart cups", m: "launchctl.", mc: "sudo launchctl kickstart -k system/org.cups.cupsd" },
+      { id: "sched", title: "Run a script every night at 2 AM", w: "Task Scheduler, or schtasks.", wc: "schtasks /create /tn Nightly /tr C:\\Scripts\\job.cmd /sc daily /st 02:00", u: "cron (or a systemd timer).", uc: "crontab -e   →   0 2 * * * /opt/scripts/job.sh", r: "cron, a systemd timer, or Cockpit › Services › Timers.", rc: "crontab -e   →   0 2 * * * /opt/scripts/job.sh", m: "A launchd plist with StartCalendarInterval (Hour 2).", mc: "sudo launchctl bootstrap system /Library/LaunchDaemons/com.example.nightly.plist" },
+      { id: "admin", title: "Make a user a local admin", w: "Computer Management › Groups › Administrators.", wc: "Add-LocalGroupMember -Group Administrators -Member jdoe", u: "Add to the 'sudo' group.", uc: "sudo usermod -aG sudo jdoe", r: "Add to the 'wheel' group (or Cockpit › Accounts).", rc: "sudo usermod -aG wheel jdoe", m: "System Settings › Users & Groups › Allow this user to administer.", mc: "sudo dseditgroup -o edit -a jdoe -t user admin" },
+      { id: "disk", title: "Check free disk space", w: "Settings › System › Storage.", wc: "Get-Volume", u: "Disk Usage Analyzer, or df.", uc: "df -h; sudo du -xh / --max-depth=1 | sort -h", r: "Cockpit › Storage, or df.", rc: "df -h; sudo du -xh / --max-depth=1 | sort -h", m: "System Settings › General › Storage.", mc: "df -h" },
+      { id: "dns", title: "Flush the DNS cache", w: "Command Prompt or PowerShell.", wc: "ipconfig /flushdns", u: "systemd-resolved keeps the cache.", uc: "resolvectl flush-caches", r: "No local DNS cache by default (unless systemd-resolved or dnsmasq is enabled).", rc: "resolvectl flush-caches   (only if systemd-resolved is in use)", m: "Two commands together.", mc: "sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder" },
+      { id: "enc", title: "Check if the disk is encrypted", w: "Control Panel › BitLocker, or manage-bde.", wc: "manage-bde -status C:", u: "Look for a crypto_LUKS partition.", uc: "lsblk -f", r: "Look for crypto_LUKS (or Cockpit › Storage).", rc: "lsblk -f", m: "Privacy & Security › FileVault.", mc: "fdesetup status" },
+      { id: "proxy", title: "Point the machine at a proxy PAC file", w: "Settings › Network & internet › Proxy › Use setup script (WinHTTP is separate).", wc: "netsh winhttp show proxy", u: "Settings › Network › Proxy › Automatic (per user); /etc/environment for command-line tools.", uc: "gsettings set org.gnome.system.proxy mode auto", r: "Same as Ubuntu, plus proxy= in /etc/dnf/dnf.conf for updates.", rc: "gsettings set org.gnome.system.proxy autoconfig-url http://pac.example/proxy.pac", m: "System Settings › Network › Details › Proxies › Automatic proxy configuration.", mc: "sudo networksetup -setautoproxyurl Wi-Fi http://pac.example/proxy.pac" }
+    ];
+    return { dirs: dirs, cards: cards, scen: scen };
+  }
+
+  bpData() {
+    const B = (area, role, title, why, w, wc, l, lc, m, mc) => ({ area: area, role: role, title: title, why: why, w: w, wc: wc, l: l, lc: lc, m: m, mc: mc });
+    const G = [
+      ["Settings › Accounts › Other users › (user) › Change account type › Standard User. Cloud roles: Entra admin center › Identity Governance › Privileged Identity Management › My roles › Activate. LAPS password: Intune admin center › Devices › (device) › Local admin password.", "System Settings › Users & Groups › (i) next to the user › turn off 'Allow this user to administer this computer'."],
+      ["Entra admin center › Protection › Conditional Access › New policy › Users: Directory roles (admins) › Grant › Require authentication strength › Phishing-resistant MFA. On the device: Settings › Accounts › Sign-in options › Windows Hello.", "System Settings › Touch ID & Password (Touch ID for sign-in). System Settings › General › Sharing › Remote Login: Off."],
+      ["Computer Management › System Tools › Local Users and Groups › Groups › Administrators (not on Home). Entra: Roles & admins › (role) › Assignments.", "System Settings › Users & Groups: admin accounts show 'Admin' under the name."],
+      ["Intune admin center › Devices › Windows updates › Update rings (or Windows Autopatch). On the device: Settings › Windows Update › Update history.", "Intune admin center › Devices › macOS › Configuration › Create › Settings catalog › Declarative Device Management › Software Update. On the Mac: System Settings › General › Software Update."],
+      ["Settings › Windows Update shows 'Restart required' and a Restart now button.", "System Settings › General › Software Update shows 'Restart Now' when an installed update is waiting."],
+      ["Control Panel › BitLocker Drive Encryption (status, Back up your recovery key). Keys: Entra admin center › Devices › (device) › BitLocker keys. Policy: Intune › Endpoint security › Disk encryption.", "System Settings › Privacy & Security › FileVault. Keys: Intune › Devices › (Mac) › Recovery keys. Policy: Intune › Endpoint security › Disk encryption."],
+      ["Windows Security › Firewall & network protection (each profile On). Defaults: Windows Defender Firewall with Advanced Security › Properties › each profile › Inbound connections: Block.", "System Settings › Network › Firewall › On › Options › Enable stealth mode."],
+      ["Windows Security › Virus & threat protection › Manage settings: Real-time protection and Tamper Protection On. ASR rules: Intune › Endpoint security › Attack surface reduction.", "System Settings › Privacy & Security › Security › Allow applications from 'App Store & Known Developers'. SIP can only be changed from Recovery, so leave it alone."],
+      ["Intune admin center › Endpoint security › Security baselines › Security Baseline for Windows › Create profile.", "Intune admin center › Devices › macOS › Configuration › Create › Settings catalog (apply the mSCP settings); check results in Devices › Compliance."],
+      ["Settings › Apps › Installed apps (uninstall); Settings › Apps › Startup; Services (services.msc) › unneeded service › Startup type: Disabled.", "System Settings › General › Login Items & Extensions › turn off unneeded 'Allow in the Background' items; drag unused apps from Applications to the Trash."],
+      ["Local Security Policy › Advanced Audit Policy Configuration (or an Intune settings catalog 'Auditing' profile). Time: Settings › Time & language › Date & time › Sync now.", "Console app for local logs. Time: System Settings › General › Date & Time › Set time and date automatically: On."],
+      ["Event Viewer › Windows Logs › Security › Filter Current Log › Event IDs 4625,4740. Cloud: Entra admin center › Monitoring & health › Sign-in logs › Status: Failure.", "Console app › select the Mac › Start streaming › search 'Authentication failed'."],
+      ["Windows Security › Virus & threat protection (shows protection status). Fleet view: Defender portal › Assets › Devices › Sensor health.", "Microsoft Defender app › Health status. Fleet view: Defender portal › Assets › Devices."],
+      ["Windows Backup app or Control Panel › File History. Restore a file: right-click › Properties › Previous Versions.", "System Settings › General › Time Machine. Restore: open the folder in Finder › Time Machine menu-bar icon › Browse Time Machine Backups."],
+      ["Record the change in your ticketing system. MDM changes are logged in Intune admin center › Tenant administration › Audit logs.", "Terminal › Shell › Export Text As… saves the session. MDM changes: Intune admin center › Tenant administration › Audit logs."],
+      ["Settings › System › Remote Desktop: Off (or On with Network Level Authentication). Limit sources: Windows Defender Firewall with Advanced Security › Inbound Rules › Remote Desktop › Properties › Scope › Remote IP address.", "System Settings › General › Sharing › Remote Login and Screen Sharing: Off, or set 'Allow access for: Only these users'."],
+      ["Intune admin center › Devices › All devices (Export to CSV). On the device: Settings › System › About.", "Intune admin center › Devices › macOS (plus Apple Business Manager). On the Mac: Apple menu › About This Mac › More Info."],
+      ["Defender portal › Assets › Devices › (device) › ⋯ › Isolate device, then Collect investigation package.", "Defender portal › Assets › Devices › (Mac) › Isolate device. On the Mac: Activity Monitor › ⋯ › Run System Diagnostics."]
+    ];
+    const list = [
+      B("id", "both", "Separate admin accounts and least privilege", "Most breaches escalate through an account that had more rights than it needed. Day-to-day work happens as a standard user; admin rights are borrowed only when needed.", "Daily account is a standard user. Use a separate cloud admin account with PIM role activation, and LAPS for local admin passwords.", "Get-LapsAADPassword -DeviceIds <deviceId> -IncludePasswords", "Never log in as root. Grant sudo per user or group via files in /etc/sudoers.d/, and review what each user can run.", "sudo -l -U jdoe", "Users are Standard; admin rights come from MDM or a just-in-time elevation tool.", "dseditgroup -o checkmember -m jdoe admin"),
+      B("id", "sec", "Phishing-resistant MFA, including for admins and SSH", "Stolen passwords are the most common way in. MFA on admin access stops most of them.", "Conditional Access requiring phishing-resistant MFA (FIDO2 or Windows Hello) for every admin role.", "Get-MgIdentityConditionalAccessPolicy | Select DisplayName,State", "SSH keys only: no passwords, no root login. Test the config before restarting.", "PasswordAuthentication no · PermitRootLogin no  →  sudo sshd -t", "Platform SSO or Touch ID for sign-in; keep Remote Login (SSH) off unless needed.", "sudo systemsetup -getremotelogin"),
+      B("id", "sec", "Review privileged group membership monthly", "Admin rights pile up as people change roles. A monthly review catches leftovers before an attacker does.", "Check local Administrators on endpoints and privileged roles in Entra.", "Get-LocalGroupMember -Group Administrators", "Check the sudo group (Ubuntu) and wheel group (RHEL), plus any sudoers.d files.", "getent group sudo wheel; sudo ls /etc/sudoers.d/", "Check the local admin group.", "dscl . -read /Groups/admin GroupMembership"),
+      B("patch", "sys", "Patch on a schedule, in rings", "Unpatched software is the easiest door in. Rings (pilot, then everyone) catch bad updates before they hit the whole fleet.", "Windows Update for Business rings or Windows Autopatch in Intune.", "Get-HotFix | Sort-Object InstalledOn -Descending | Select -First 5", "Automatic security updates: unattended-upgrades on Ubuntu, dnf-automatic on RHEL.", "Ubuntu: sudo dpkg-reconfigure -plow unattended-upgrades · RHEL: sudo systemctl enable --now dnf-automatic.timer", "Enforce update deadlines with declarative device management in Intune.", "softwareupdate -l"),
+      B("patch", "sys", "Finish patches with a reboot", "Many updates (kernels, libraries) do nothing until the machine restarts. 'Installed' isn't the same as 'protected'.", "Check for a pending reboot.", "Test-Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Auto Update\\RebootRequired'", "Ubuntu writes a flag file; RHEL has a checker.", "Ubuntu: cat /var/run/reboot-required · RHEL: sudo dnf needs-restarting -r", "Software Update lists updates that need a restart.", "softwareupdate -l"),
+      B("hard", "sec", "Encrypt every disk and escrow the keys", "A lost laptop becomes a breach only if the disk is readable. Escrowed keys mean you can still recover data.", "BitLocker with recovery keys stored in Entra ID.", "manage-bde -status C:", "LUKS at install; store recovery passphrases in your vault, or use Clevis/Tang (RHEL) for auto-unlock.", "lsblk -f", "FileVault with the personal recovery key escrowed to Intune.", "fdesetup status"),
+      B("hard", "sec", "Firewall on, inbound denied by default", "If nothing should listen, nothing should be reachable. Default-deny limits what a compromised neighbour can reach.", "All three profiles enabled with inbound blocked unless a rule allows it.", "Get-NetFirewallProfile | Select Name,Enabled,DefaultInboundAction", "Ubuntu: enable ufw with default deny. RHEL: firewalld is on; check which zone interfaces use.", "sudo ufw default deny incoming · firewall-cmd --get-active-zones", "Turn on the firewall and stealth mode.", "/usr/libexec/ApplicationFirewall/socketfilterfw --setstealthmode on"),
+      B("hard", "sec", "Keep built-in protections switched on", "SELinux, AppArmor and SIP block whole classes of attack. Turning them off to fix one app removes that protection everywhere.", "Defender real-time protection and attack surface reduction rules on.", "Get-MpComputerStatus | Select RealTimeProtectionEnabled,AMServiceEnabled", "RHEL: SELinux enforcing. Ubuntu: AppArmor loaded. Fix denials, don't disable.", "getenforce · sudo aa-status", "System Integrity Protection and Gatekeeper on.", "csrutil status; spctl --status"),
+      B("hard", "sec", "Start from a security baseline", "Baselines turn hundreds of settings into one known-good starting point you can measure against.", "Intune security baselines or CIS benchmarks.", "Intune › Endpoint security › Security baselines", "Ubuntu: Ubuntu Security Guide (usg, with Ubuntu Pro). RHEL: OpenSCAP with SCAP Security Guide profiles.", "sudo oscap xccdf eval --profile cis --report report.html /usr/share/xml/scap/ssg/content/ssg-rhel10-ds.xml", "macOS Security Compliance Project (mSCP) baselines delivered as Intune profiles.", "sudo profiles list"),
+      B("hard", "both", "Remove what you don't use", "Every running service and listening port is something to patch and defend. Fewer is safer and faster.", "Review automatic services and listening ports.", "Get-NetTCPConnection -State Listen | Select LocalPort,OwningProcess", "List enabled services and listening sockets; disable the rest.", "systemctl list-unit-files --state=enabled · sudo ss -tulpn", "List background items and listening ports.", "sudo lsof -iTCP -sTCP:LISTEN -n -P"),
+      B("log", "sec", "Centralise logs and keep clocks in sync", "Logs on a compromised machine can be wiped. Off-box copies with correct timestamps are what an investigation needs.", "Forward to your SIEM (Sentinel or similar) and set a proper audit policy.", "auditpol /get /category:*", "Run auditd and forward journald/rsyslog off the box; check time sync.", "sudo systemctl status auditd · timedatectl", "Rely on your EDR to collect logs; unified log for local checks.", "sudo log config --status"),
+      B("log", "sec", "Watch for failed logins and lockouts", "A burst of failures is often the first sign of password spraying or a brute-force attempt.", "Event IDs 4625 (failed sign-in) and 4740 (lockout).", "Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625} -MaxEvents 20", "Failed SSH logins in the journal; 'lastb' shows bad logins.", "Ubuntu: sudo journalctl -u ssh | grep Failed · RHEL: sudo journalctl -u sshd | grep Failed", "Search the unified log for authentication failures.", "log show --last 1d --predicate 'eventMessage contains \"Authentication failed\"'"),
+      B("hard", "sec", "EDR on every endpoint, reporting healthy", "An agent that's installed but not reporting protects nothing. Check health, not just presence.", "Microsoft Defender for Endpoint onboarded and up to date.", "Get-MpComputerStatus | Select AntivirusSignatureLastUpdated", "Defender for Endpoint (or your EDR) on Linux servers too.", "mdatp health", "Defender for Endpoint with full disk access and network extension approved by MDM.", "mdatp health"),
+      B("backup", "sys", "Back up 3-2-1 and test restores", "Three copies, two media, one off-site. A backup you've never restored is a guess, not a backup.", "Test a file and a full-system restore every quarter.", "wbadmin get versions", "Use restic or borg (or your backup agent) with off-site copies; test restores.", "restic snapshots", "Time Machine or your backup agent; verify a restore.", "tmutil listbackups"),
+      B("change", "both", "Script changes and record what you did", "Repeatable changes are reviewable and reversible. A transcript turns 'what did we change?' into a quick lookup.", "Record PowerShell sessions during changes and attach them to the ticket.", "Start-Transcript -Path C:\\Logs\\change-$(Get-Date -f yyyyMMdd).txt", "Keep /etc in git with etckeeper, and record terminal sessions.", "sudo etckeeper commit \"Change ticket 1234\" · script ~/change.log", "Record the terminal session.", "script ~/change.log"),
+      B("net", "sec", "No admin ports exposed to the internet", "RDP and SSH open to the internet are scanned constantly. Put admin access behind VPN, ZTNA or a bastion host.", "Check whether RDP is enabled and limit it to the VPN subnet.", "Get-NetFirewallRule -DisplayGroup 'Remote Desktop' | Select DisplayName,Enabled", "Check SSH is listening only where intended; restrict by source subnet.", "sudo ss -tlnp | grep :22", "Keep Remote Login and Screen Sharing off unless needed.", "sudo systemsetup -getremotelogin"),
+      B("change", "sys", "Know every device you own", "You can't patch or protect what you don't know exists. Inventory is the foundation of every other practice.", "Intune and Autopilot as the source of truth for Windows devices.", "Get-ComputerInfo | Select CsName,OsName,OsVersion,BiosSeralNumber", "Landscape (Ubuntu) or Satellite/Insights (RHEL) for servers.", "hostnamectl", "Apple Business Manager plus Intune for Macs.", "system_profiler SPHardwareDataType"),
+      B("ir", "sec", "First steps in an incident: isolate, preserve, then fix", "Rebooting or wiping too early destroys evidence. Contain first, capture state, then remediate.", "Isolate the device from Defender for Endpoint; don't power it off.", "Defender portal › Device › Isolate device", "Capture running processes and connections before changing anything.", "ps auxf > /root/ps.txt; ss -tunap > /root/net.txt", "Isolate via your EDR, then capture a sysdiagnose.", "sudo sysdiagnose -f ~/Desktop")
+    ];
+    list.forEach(function (b, i) { b.wg = G[i][0]; b.mg = G[i][1]; });
+    return list;
+  }
+
+  amData() {
+    const tabs = [
+      { title: "CPU", look: "% CPU per process (over 100% means it's using more than one core). The CPU Load graph at the bottom splits System (red) and User (blue).", flag: "One process pinned at 100%+ for minutes, or high System load with nothing obvious running." },
+      { title: "Memory", look: "The Memory Pressure graph: green is fine, yellow means macOS is working hard, red means it needs more memory. Also Swap Used and Compressed.", flag: "Pressure in yellow or red, or Swap Used climbing into several GB." },
+      { title: "Energy", look: "Energy Impact and 12 hr Power per app; the Preventing Sleep column.", flag: "An app with high 12 hr Power on a laptop, or 'Yes' under Preventing Sleep when it shouldn't be." },
+      { title: "Disk", look: "Bytes Written and Bytes Read per process; reads/writes per second at the bottom.", flag: "A process writing constantly (often indexing, backups or sync) while the Mac feels sluggish." },
+      { title: "Network", look: "Sent Bytes and Rcvd Bytes per process; packets in and out at the bottom.", flag: "An unknown process sending lots of data, or a sync client saturating the link." }
+    ];
+    const F = (id, title, symptom, steps) => ({ id: id, title: title, symptom: symptom, steps: steps.map(function (s) { return { t: s[0], c: s[1] || "", hasC: !!s[1] }; }) });
+    const flows = [
+      F("hang", "An app is frozen (spinning beach ball)", "The app won't respond, or shows as '(Not Responding)' in red.", [
+        ["In Activity Monitor › CPU, type the app name in the search field. A red '(Not Responding)' label confirms it's hung, not just slow."],
+        ["Give it 30–60 seconds if % CPU is high: it may be working. If % CPU is 0 and it's still not responding, it's stuck."],
+        ["Before quitting, capture evidence for the vendor: select the process, then View › Sample Process. Save the report.", "sample <pid> 10 -file ~/Desktop/app-sample.txt"],
+        ["Click the Stop (X) button › Quit. If that fails, choose Force Quit.", "kill <pid>   (then kill -9 <pid> only if needed)"],
+        ["If it keeps happening, check crash and hang reports in Console › Crash Reports, or in ~/Library/Logs/DiagnosticReports.", "ls -lt ~/Library/Logs/DiagnosticReports | head"],
+        ["Still recurring: update the app, then reset its preferences (quit it, move its plist aside).", "mv ~/Library/Preferences/com.vendor.app.plist ~/Desktop/ && killall cfprefsd"]
+      ]),
+      F("cpu", "High CPU, hot Mac or loud fans", "The Mac is slow, warm, or the fans are running hard.", [
+        ["CPU tab: sort by % CPU (click the column header so the highest is on top)."],
+        ["Check the bottom panel: high 'System' load points at macOS or a driver; high 'User' points at an app."],
+        ["Match the top process to the 'Processes you'll see' table below. Indexing (mds_stores), backups (backupd) and sync (cloudd, fileproviderd) are usually temporary."],
+        ["If it's kernel_task: macOS is deliberately holding the CPU back to cool down. Check for heat, a blocked vent, a weak charger, or a lot of external displays."],
+        ["Double-click the process: Parent Process shows what launched it; Open Files and Ports shows its location on disk. Unknown location means investigate before killing."],
+        ["Capture a snapshot for the ticket from Terminal.", "top -l 1 -o cpu -n 10 -stats pid,command,cpu,time"]
+      ]),
+      F("mem", "Slow Mac, memory pressure", "Apps take a long time to switch, or the Mac warns that it's out of application memory.", [
+        ["Memory tab: look at the Memory Pressure graph first. Green means memory isn't the problem, whatever the 'Memory Used' number says."],
+        ["If yellow or red, sort by Memory to find the biggest users. Browsers often show as many 'Helper (Renderer)' processes, one per tab."],
+        ["Check Swap Used. Several GB and rising means the Mac is constantly writing memory to disk."],
+        ["Close the biggest user (or its tabs) and watch pressure drop. If one app's memory only ever grows over hours, it's likely a memory leak: report it to the vendor."],
+        ["Confirm from Terminal.", "memory_pressure; top -l 1 -o mem -n 10 -stats pid,command,mem"],
+        ["If pressure is red with only normal apps open, the Mac needs more memory for that workload; note it for the next hardware refresh."]
+      ]),
+      F("svc", "Unknown background process or service", "A process you don't recognise is using resources, or you're checking a Mac for persistence.", [
+        ["Select the process and click Info (i) or double-click it. Note the Parent Process: 'launchd' means it was started at boot or login."],
+        ["Open Files and Ports tab: the first path shows where the program lives on disk. /System and /usr are Apple; anything in /Library, ~/Library or /Applications is third-party."],
+        ["Check its code signature to see who made it.", "codesign -dv --verbose=2 /path/to/binary 2>&1 | grep Authority"],
+        ["Find what starts it: System Settings › General › Login Items & Extensions, then the LaunchDaemons and LaunchAgents folders.", "ls /Library/LaunchDaemons /Library/LaunchAgents ~/Library/LaunchAgents"],
+        ["Restart a misbehaving service rather than killing it.", "sudo launchctl kickstart -k system/<label>"],
+        ["Unsigned, unknown, or launched from a temp folder: isolate the Mac with your EDR and escalate before deleting anything."]
+      ]),
+      F("net", "Something is using the network", "Slow internet on one Mac, or a process you don't expect is talking to the internet.", [
+        ["Network tab: sort by Sent Bytes, then Rcvd Bytes."],
+        ["Sync clients (cloudd, OneDrive, Dropbox) and softwareupdated are common, legitimate heavy users."],
+        ["See live per-process traffic and connections from Terminal.", "nettop -P -L 1"],
+        ["List exactly which remote addresses a process is connected to.", "sudo lsof -i -n -P | grep <process>"],
+        ["Unknown process sending data steadily: treat it as a security event: isolate and investigate."]
+      ]),
+      F("disk", "Slow disk or the Mac stalls on file operations", "Opening files, saving or launching apps pauses for seconds.", [
+        ["Disk tab: sort by Bytes Written. Spotlight indexing, Time Machine and sync clients are the usual suspects."],
+        ["Check free space: System Settings › General › Storage. APFS slows down badly when the disk is nearly full.", "df -h /"],
+        ["Watch which files a process is touching in real time.", "sudo fs_usage -w -f filesys <process> | head -50"],
+        ["If Spotlight is re-indexing after an update, let it finish; exclude large build or VM folders in Spotlight settings."]
+      ]),
+      F("energy", "Battery drains fast or the Mac won't sleep", "Laptop battery is gone by lunch, or the Mac stays awake overnight.", [
+        ["Energy tab: sort by 12 hr Power to find the long-term culprit, not just the current one."],
+        ["Check the Preventing Sleep column. Video calls and backups legitimately say 'Yes'; others shouldn't."],
+        ["List what is holding the Mac awake.", "pmset -g assertions"],
+        ["Review the sleep and wake history.", "pmset -g log | grep -E 'Sleep|Wake' | tail -20"]
+      ]),
+      F("evidence", "Collect evidence for a support ticket", "You need logs for Apple, a vendor or your security team.", [
+        ["In Activity Monitor, click the More (⋯) button › Run System Diagnostics. It takes a few minutes and saves a sysdiagnose archive."],
+        ["The same from Terminal, saved to the Desktop.", "sudo sysdiagnose -f ~/Desktop"],
+        ["For one stuck app, attach a Sample Process report too (see the frozen-app workflow)."],
+        ["The archive contains logs and system details: send it only through your approved channels."]
+      ])
+    ];
+    const procs = [
+      { n: "kernel_task", what: "The macOS kernel. It also 'uses' CPU on purpose to stop other work and cool the Mac down.", act: "Look for heat: blocked vents, a hot room, a low-wattage charger, several external displays. Not something to quit." },
+      { n: "WindowServer", what: "Draws everything on screen.", act: "Higher with many or high-resolution displays and lots of open windows. Try fewer displays, or Accessibility › Display › Reduce transparency." },
+      { n: "mds, mds_stores, mdworker", what: "Spotlight indexing.", act: "Normal after updates or large file copies; let it finish. Exclude big build, VM or archive folders in Spotlight settings." },
+      { n: "backupd", what: "Time Machine backups.", act: "Normal during a backup. Exclude large, changing folders (VMs, caches) if it never seems to finish." },
+      { n: "cloudd, bird, fileproviderd", what: "iCloud Drive and File Provider sync (also used by OneDrive and others).", act: "Heavy during large uploads or downloads. Check the sync client's status before killing anything." },
+      { n: "photoanalysisd, mediaanalysisd", what: "Photos and media analysis (faces, objects, text).", act: "Runs when the Mac is idle; normal for a while after importing photos." },
+      { n: "softwareupdated", what: "Downloads and prepares macOS updates.", act: "Normal while updates download. Check System Settings › General › Software Update." },
+      { n: "syspolicyd, XProtect", what: "Gatekeeper and Apple's built-in malware scanning.", act: "Spikes after installing or opening new apps. Persistent high use: check for a stuck download or installer." },
+      { n: "wdavdaemon", what: "Microsoft Defender for Endpoint real-time protection.", act: "Spikes during scans or big file operations. Run 'mdatp health'; add exclusions in Intune only with a security sign-off." },
+      { n: "Google Chrome Helper (Renderer) / Microsoft Edge Helper", what: "One process per browser tab or extension.", act: "Use the browser's own task manager (Shift+Esc in Chrome, Shift+Esc in Edge) to find the heavy tab or extension." },
+      { n: "coreaudiod", what: "The audio system.", act: "No sound or crackling: restart it with 'sudo killall coreaudiod' (it relaunches automatically)." },
+      { n: "launchd", what: "The first process; it starts everything else.", act: "Never quit it. Use it as the 'Parent Process' clue when tracing what started something." }
+    ];
+    const tips = [
+      { title: "Show everything", text: "View › All Processes. The default 'My Processes' hides system services and other users' processes." },
+      { title: "Hierarchical view", text: "View › All Processes, Hierarchically shows parent and child processes as a tree, which is useful for tracing helpers back to their app." },
+      { title: "Add useful columns", text: "View › Columns: add PID, User, Kind (Apple silicon vs Intel), Ports and Sandbox. 'Kind: Intel' means the app runs under Rosetta and uses more CPU." },
+      { title: "Faster refresh", text: "View › Update Frequency › Very Often (1 sec) while troubleshooting; set it back afterwards to save energy." },
+      { title: "Watch from the Dock", text: "Right-click the Activity Monitor Dock icon › Dock Icon › Show CPU Usage (or Memory Pressure) for a live meter while you test." },
+      { title: "Remote Mac? Use Terminal", text: "Over SSH there is no Activity Monitor. 'top -o cpu', 'memory_pressure', 'nettop' and 'sudo fs_usage' cover the same ground." }
+    ];
+    return { tabs: tabs, flows: flows, procs: procs, tips: tips };
+  }
+
+  scData() {
+    const K = (cat, a, w, u, r, m, note) => ({ cat: cat, a: a, w: w, u: u, r: r, m: m, note: note || "" });
+    const S = "=";
+    return [
+      K("gen", "Open the app launcher / search", "Win", "Super", S, "Cmd+Space (Spotlight)"),
+      K("gen", "Run a command or app by name", "Win+R", "Alt+F2", S, "Cmd+Space, then type"),
+      K("gen", "Lock the screen", "Win+L", "Super+L", S, "Ctrl+Cmd+Q"),
+      K("gen", "Log out / power options", "Ctrl+Alt+Del", "Ctrl+Alt+Del (log-out dialog)", S, "Shift+Cmd+Q (log out)"),
+      K("gen", "Open Settings", "Win+I", "Super, type 'Settings'", S, "Cmd+Space, 'System Settings'"),
+      K("gen", "Quick settings / notifications", "Win+A / Win+N", "Super+S / Super+V", S, "Click Control Center / clock"),
+      K("gen", "Clipboard history", "Win+V", "None built in (Super+V opens notifications)", S, "Cmd+Space, then Cmd+4 (Spotlight clipboard, macOS 26+)"),
+      K("gen", "Emoji and special characters", "Win+.", "Ctrl+. in GTK apps; Ctrl+Shift+U for Unicode", S, "Ctrl+Cmd+Space"),
+      K("win", "Switch between apps", "Alt+Tab", "Alt+Tab (or Super+Tab)", S, "Cmd+Tab"),
+      K("win", "Switch windows of the same app", "Alt+Tab (grouped)", "Alt+`", S, "Cmd+`"),
+      K("win", "See all windows", "Win+Tab", "Super (Activities overview)", S, "Ctrl+Up (Mission Control)"),
+      K("win", "Snap window left or right", "Win+Left / Win+Right", "Super+Left / Super+Right", S, "Fn+Ctrl+Left / Right (macOS 15+)"),
+      K("win", "Maximise / fill the screen", "Win+Up", "Super+Up", S, "Fn+Ctrl+F (macOS 15+)"),
+      K("win", "Snap layouts", "Win+Z", "None built in", S, "Hover the green window button"),
+      K("win", "Switch virtual desktop", "Win+Ctrl+Left / Right", "Super+Page Up / Page Down", S, "Ctrl+Left / Right"),
+      K("win", "Close window / quit app", "Alt+F4", "Alt+F4 (Ctrl+Q quits most apps)", S, "Cmd+W / Cmd+Q"),
+      K("win", "Send display to projector", "Win+P", "Super+P", S, "System Settings › Displays"),
+      K("shot", "Screenshot of an area", "Win+Shift+S", "Print Screen (opens screenshot tool)", S, "Cmd+Shift+4"),
+      K("shot", "Screenshot of the whole screen", "PrtScn (opens Snipping Tool) or Win+PrtScn (saves)", "Shift+Print Screen", S, "Cmd+Shift+3"),
+      K("shot", "Screenshot of one window", "Alt+PrtScn (to clipboard)", "Alt+Print Screen", S, "Cmd+Shift+4, then Space"),
+      K("shot", "Record the screen", "Snipping Tool › Record", "Ctrl+Shift+Alt+R", S, "Cmd+Shift+5"),
+      K("file", "Open the file manager", "Win+E", "Super, type 'Files'", S, "Cmd+Option+Space (Finder search window)"),
+      K("file", "Show hidden files", "View › Show › Hidden items", "Ctrl+H", S, "Cmd+Shift+."),
+      K("file", "Type a path / go to folder", "Ctrl+L (or Alt+D)", "Ctrl+L", S, "Cmd+Shift+G"),
+      K("file", "Rename a file", "F2", "F2", S, "Return"),
+      K("file", "Delete permanently (skip Trash)", "Shift+Delete", "Shift+Delete", S, "Option+Cmd+Delete"),
+      K("adm", "Task manager / force quit", "Ctrl+Shift+Esc", "None by default: Super, type 'System Monitor'", S, "Option+Cmd+Esc (Force Quit); Activity Monitor via Spotlight"),
+      K("adm", "Open a terminal", "Win+X, then I (Terminal) or A (Terminal admin)", "Ctrl+Alt+T", "None by default: add one in Settings › Keyboard › Custom Shortcuts", "Cmd+Space, 'Terminal'"),
+      K("adm", "Power user menu", "Win+X", "None", S, "None"),
+      K("adm", "Reset a frozen graphics driver", "Win+Ctrl+Shift+B", "None", S, "None"),
+      K("adm", "Restart the desktop shell", "Task Manager › Windows Explorer › Restart", "Log out and back in (Wayland has no in-place restart)", S, "Option+Cmd+Esc › Finder › Relaunch"),
+      K("adm", "Recovery environment", "Shift+click Restart", "Hold Shift (BIOS) or tap Esc (UEFI) at boot for the GRUB menu", "GRUB menu at boot (press Esc or an arrow key if hidden)", "Hold the power button (Apple silicon) › Options"),
+      K("adm", "Safe mode", "Shift+Restart › Troubleshoot › Startup Settings › 4", "GRUB › Advanced options › Recovery mode", "GRUB: press e, add systemd.unit=rescue.target", "Hold power › choose disk › hold Shift › Continue in Safe Mode"),
+      K("adm", "Force a frozen machine off", "Hold power ~10 s", "Alt+SysRq+R,E,I,S,U,B (safer reboot), else hold power", "Hold power ~10 s (SysRq is mostly disabled by default)", "Hold power ~10 s, or Ctrl+Cmd+Power to restart", "Magic SysRq lets the kernel flush disks before rebooting; check 'cat /proc/sys/kernel/sysrq' to see what's allowed."),
+      K("term", "Stop the running command", "Ctrl+C", "Ctrl+C", S, "Ctrl+C"),
+      K("term", "Copy / paste in the terminal", "Ctrl+C / Ctrl+V (with a selection)", "Ctrl+Shift+C / Ctrl+Shift+V", S, "Cmd+C / Cmd+V"),
+      K("term", "Search command history", "Ctrl+R (PowerShell)", "Ctrl+R", S, "Ctrl+R"),
+      K("term", "Clear the screen", "cls (or Ctrl+L in PowerShell)", "Ctrl+L", S, "Cmd+K"),
+      K("term", "Jump to start / end of the line", "Home / End", "Ctrl+A / Ctrl+E", S, "Ctrl+A / Ctrl+E"),
+      K("term", "Auto-complete a command or path", "Tab", "Tab (twice to list options)", S, "Tab")
+    ];
+  }
+
+  data() {
+    if (!this._d) {
+      const fs = this.fsData();
+      this._d = { fs: fs, tools: this.toolData(), cmp: this.cmpData(), map: this.mapData(), bp: this.bpData(), am: this.amData(), sc: this.scData() };
+    }
+    return this._d;
+  }
+
+  st() {
+    return Object.assign({ tab: "fs", theme: null, open: null, sel: null, diff: false, q: "", src: "all", cat: "all", showU: true, showR: true, showM: true, match: "any", changed: false, rowOpen: {}, scen: "ssh", bpArea: "all", bpRole: "all", amFlow: "hang", scQ: "", scCat: "all" }, this.state || {});
+  }
+
+  defaultOpen() {
+    const o = {};
+    ["win|C:\\", "win|C:\\Windows", "win|C:\\Users", "win|C:\\Users\\<name>", "ubu|/", "ubu|/etc", "ubu|/var", "ubu|/var/log", "rhel|/", "rhel|/etc", "rhel|/var", "rhel|/var/log", "mac|/", "mac|/Users", "mac|/private"].forEach(function (k) { o[k] = true; });
+    return o;
+  }
+
+  allOpen() {
+    const d = this.data().fs;
+    const o = {};
+    const walk = function (os, n) { o[os + "|" + n.p] = true; n.k.forEach(function (c) { walk(os, c); }); };
+    walk("win", d.win); walk("ubu", d.lin); walk("rhel", d.lin); walk("mac", d.mac);
+    return o;
+  }
+
+  flatten(os, root, s, open) {
+    const self = this;
+    const out = [];
+    const keep = function (n) {
+      if (os === "ubu" && n.t === "r") return false;
+      if (os === "rhel" && n.t === "u") return false;
+      return true;
+    };
+    const hasTag = function (n) {
+      if (!keep(n)) return false;
+      if (n.t) return true;
+      return n.k.some(hasTag);
+    };
+    const safe = { g: ["s-g", "Safe to modify"], y: ["s-y", "Caution: change with care"], r: ["s-r", "Do not touch"] };
+    const isLinux = os === "ubu" || os === "rhel";
+    const walk = function (n, depth) {
+      if (!keep(n)) return;
+      if (s.diff && isLinux && !hasTag(n)) return;
+      const key = os + "|" + n.p;
+      const kids = n.k.filter(keep).filter(function (c) { return !(s.diff && isLinux) || hasTag(c); });
+      const isOpen = (s.diff && isLinux) ? true : !!open[key];
+      const sel = s.sel === key;
+      out.push({
+        key: key, name: n.n, path: n.p, what: n.what, who: n.who, ex: n.ex,
+        pad: 8 + depth * 16,
+        chev: kids.length ? (isOpen ? "▾" : "▸") : "",
+        cls: sel ? "is-sel" : "",
+        sel: sel,
+        safeCls: safe[n.s][0], safeTxt: safe[n.s][1],
+        hasTag: !!n.t && isLinux, tag: n.t === "u" ? "Ubuntu only" : "RHEL only", tagCls: n.t === "u" ? "t-u" : "t-r",
+        hasFlag: !!n.f, flag: n.f,
+        click: function () {
+          const o = Object.assign({}, open);
+          let ns = key;
+          if (sel) { ns = null; if (kids.length) o[key] = false; }
+          else if (kids.length) { o[key] = true; }
+          self.setState({ open: o, sel: ns });
+        }
+      });
+      if (isOpen) kids.forEach(function (c) { walk(c, depth + 1); });
+    };
+    walk(root, 0);
+    return out;
+  }
+
+  renderVals() {
+    const self = this;
+    const s = this.st();
+    const d = this.data();
+    const open = s.open || this.defaultOpen();
+    const theme = s.theme || this.props.theme || "auto";
+    const set = function (p) { return function () { self.setState(p); }; };
+
+    const panels = [
+      { os: "win", title: "Windows 11", ver: "25H2 / 26H2", note: "Each drive has its own letter. Paths use \\ and are not case-sensitive.", nodes: this.flatten("win", d.fs.win, s, open) },
+      { os: "ubu", title: "Ubuntu", ver: "26.04 LTS", note: "Single root /. Shares the standard Linux layout with RHEL; tags mark Ubuntu-only paths.", nodes: this.flatten("ubu", d.fs.lin, s, open) },
+      { os: "rhel", title: "Red Hat Enterprise Linux", ver: "10.2", note: "Rocky and AlmaLinux 10 match this panel; Fedora matches except where noted.", nodes: this.flatten("rhel", d.fs.lin, s, open) },
+      { os: "mac", title: "macOS", ver: "27", note: "Unix layout under one root, with the system on a sealed read-only volume.", nodes: this.flatten("mac", d.fs.mac, s, open) }
+    ];
+
+    const catLabels = { hw: "Hardware", net: "Network", sec: "Security", sto: "Storage", usr: "Users", sys: "System", perf: "Performance", tro: "Troubleshooting" };
+    const rateL = { D: "Direct", P: "Partial", N: "None" };
+    const stLabels = { moved: "Moved to Settings", renamed: "Renamed", removed: "Removed", deprecated: "Deprecated", note: "Note" };
+    const tools = d.tools;
+    const total = tools.length;
+    const cnt = function (i, v) { return tools.filter(function (t) { return t.rate[i] === v; }).length; };
+    const stats = [["u", "ubu", "Ubuntu"], ["r", "rhel", "RHEL"], ["m", "mac", "macOS"]].map(function (x, i) {
+      const dd = cnt(i, "D"), pp = cnt(i, "P"), nn = cnt(i, "N");
+      return { k: x[0], os: x[1], name: x[2], d: dd, p: pp, n: nn, total: total, dw: (dd / total * 100).toFixed(1), pw: (pp / total * 100).toFixed(1), nw: (nn / total * 100).toFixed(1) };
+    });
+
+    const q = (s.q || "").trim().toLowerCase();
+    const vis = [s.showU, s.showR, s.showM];
+    const cell = function (v) { return { gui: v[0], cli: v[1], hasCli: !!v[1] }; };
+    const rows = tools.filter(function (t) {
+      if (s.src !== "all" && t.src !== s.src) return false;
+      if (s.cat !== "all" && t.cat !== s.cat) return false;
+      if (s.changed && !(t.st && t.st.split("|")[0] !== "note")) return false;
+      if (q && t.n.toLowerCase().indexOf(q) < 0 && t.what.toLowerCase().indexOf(q) < 0) return false;
+      if (s.match !== "any") {
+        let hit = false;
+        for (let i = 0; i < 3; i++) if (vis[i] && t.rate[i] === s.match) hit = true;
+        if (!hit) return false;
+      }
+      return true;
+    }).map(function (t) {
+      const key = t.n;
+      const isOpen = !!(s.rowOpen || {})[key];
+      const stp = t.st ? t.st.split("|") : null;
+      const rr = t.r === "=" ? { same: true, diff: false, gui: "", cli: "", hasCli: false } : Object.assign({ same: false, diff: true }, cell(t.r));
+      return {
+        name: t.n, what: t.what, ex: t.ex, open: isOpen,
+        srcLabel: t.src === "cp" ? "Control Panel" : "Windows Tools",
+        catLabel: catLabels[t.cat],
+        hasSt: !!stp, stCls: stp ? "f-" + stp[0] : "", stLabel: stp ? stLabels[stp[0]] : "", stText: stp ? stp[1] : "",
+        u: cell(t.u), r: rr, m: cell(t.m),
+        ru: t.rate[0], rr: t.rate[1], rm: t.rate[2],
+        ruL: rateL[t.rate[0]], rrL: rateL[t.rate[1]], rmL: rateL[t.rate[2]],
+        toggle: function () { const ro = Object.assign({}, s.rowOpen); ro[key] = !isOpen; self.setState({ rowOpen: ro }); }
+      };
+    });
+    const cols = ["minmax(190px, 1fr)", "minmax(210px, 1.1fr)"];
+    vis.forEach(function (v) { if (v) cols.push("minmax(230px, 1.3fr)"); });
+    cols.push("minmax(140px, .6fr)");
+
+    const chip = function (key, val, label) { return { label: label, on: s[key] === val, pick: function () { const p = {}; p[key] = val; self.setState(p); } }; };
+    const catChips = [chip("cat", "all", "All")].concat(Object.keys(catLabels).map(function (k) { return chip("cat", k, catLabels[k]); }));
+    const srcChips = [chip("src", "all", "All"), chip("src", "cp", "Control Panel"), chip("src", "wt", "Windows Tools")];
+    const matchChips = [chip("match", "any", "Any"), chip("match", "D", "Direct"), chip("match", "P", "Partial"), chip("match", "N", "None")];
+
+    const cmpRows = d.cmp.map(function (c) { return Object.assign({ hasUc: !!c.uc, hasRc: !!c.rc }, c); });
+    const scens = d.map.scen.map(function (x) {
+      const o = s.scen === x.id;
+      return Object.assign({}, x, { open: o, chev: o ? "▾" : "▸", toggle: function () { self.setState({ scen: o ? null : x.id }); } });
+    });
+
+    const areaL = { id: "Identity & access", patch: "Patching", hard: "Hardening", log: "Logging & monitoring", backup: "Backup", change: "Change & inventory", net: "Network exposure", ir: "Incident response" };
+    const roleL = { sys: ["Sys admin", "r-sys"], sec: ["Sec admin", "r-sec"], both: ["Both", "r-both"] };
+    const bps = d.bp.filter(function (b) {
+      if (s.bpArea !== "all" && b.area !== s.bpArea) return false;
+      if (s.bpRole !== "all" && b.role !== s.bpRole && b.role !== "both") return false;
+      return true;
+    }).map(function (b) { return Object.assign({ areaL: areaL[b.area], roleL: roleL[b.role][0], roleCls: roleL[b.role][1] }, b); });
+    const bpChips = [chip("bpArea", "all", "All")].concat(Object.keys(areaL).map(function (k) { return chip("bpArea", k, areaL[k]); }));
+    const bpRoleChips = [chip("bpRole", "all", "All"), chip("bpRole", "sys", "Sys admin"), chip("bpRole", "sec", "Sec admin")];
+
+    const amFlows = d.am.flows.map(function (f) {
+      const o = s.amFlow === f.id;
+      return Object.assign({}, f, { open: o, chev: o ? "▾" : "▸", toggle: function () { self.setState({ amFlow: o ? null : f.id }); } });
+    });
+
+    const scCats = { gen: "General", win: "Windows & desktops", shot: "Screenshots", file: "Files", adm: "Admin & recovery", term: "Terminal" };
+    const sq = (s.scQ || "").trim().toLowerCase();
+    const scRows = d.sc.filter(function (k) {
+      if (s.scCat !== "all" && k.cat !== s.scCat) return false;
+      if (sq && (k.a + " " + k.w + " " + k.u + " " + k.m).toLowerCase().indexOf(sq) < 0) return false;
+      return true;
+    }).map(function (k) { return Object.assign({ catL: scCats[k.cat], same: k.r === "=", diff: k.r !== "=", hasNote: !!k.note }, k); });
+    const scChips = [chip("scCat", "all", "All")].concat(Object.keys(scCats).map(function (k) { return chip("scCat", k, scCats[k]); }));
+
+    return {
+      tBp: s.tab === "bp", tAm: s.tab === "am", tSc: s.tab === "sc",
+      goBp: set({ tab: "bp" }), goAm: set({ tab: "am" }), goSc: set({ tab: "sc" }),
+      bps: bps, bpCount: bps.length, bpChips: bpChips, bpRoleChips: bpRoleChips,
+      amTabs: d.am.tabs, amFlows: amFlows, amProcs: d.am.procs, amTips: d.am.tips,
+      scRows: scRows, scCount: scRows.length, scNone: scRows.length === 0, scChips: scChips,
+      scQ: s.scQ, onScSearch: function (e) { self.setState({ scQ: e.target.value }); },
+      themeClass: "theme-" + theme,
+      thAuto: theme === "auto", thLight: theme === "light", thDark: theme === "dark",
+      setAuto: set({ theme: "auto" }), setLight: set({ theme: "light" }), setDark: set({ theme: "dark" }),
+      tFs: s.tab === "fs", tTools: s.tab === "tools", tCmp: s.tab === "cmp", tMap: s.tab === "map",
+      goFs: set({ tab: "fs" }), goTools: set({ tab: "tools" }), goCmp: set({ tab: "cmp" }), goMap: set({ tab: "map" }),
+      panels: panels, diff: !!s.diff,
+      toggleDiff: function () { self.setState({ diff: !s.diff }); },
+      expandAll: function () { self.setState({ open: self.allOpen(), diff: false }); },
+      collapseAll: function () { self.setState({ open: { "win|C:\\": true, "ubu|/": true, "rhel|/": true, "mac|/": true }, sel: null, diff: false }); },
+      totalRows: total,
+      cpCount: tools.filter(function (t) { return t.src === "cp"; }).length,
+      wtCount: tools.filter(function (t) { return t.src === "wt"; }).length,
+      flaggedCount: tools.filter(function (t) { return t.st && t.st.split("|")[0] !== "note"; }).length,
+      stats: stats, rows: rows, noRows: rows.length === 0, shownCount: rows.length,
+      gridStyle: "grid-template-columns: " + cols.join(" "),
+      q: s.q, onSearch: function (e) { self.setState({ q: e.target.value }); },
+      srcChips: srcChips, catChips: catChips, matchChips: matchChips,
+      showU: s.showU, showR: s.showR, showM: s.showM,
+      togU: function () { self.setState({ showU: !s.showU }); },
+      togR: function () { self.setState({ showR: !s.showR }); },
+      togM: function () { self.setState({ showM: !s.showM }); },
+      changed: !!s.changed, togChanged: function () { self.setState({ changed: !s.changed }); },
+      cmpRows: cmpRows,
+      dirRows: d.map.dirs, diffCards: d.map.cards, scens: scens
+    };
+  }
+}
+</script>
+</body>
+</html>
