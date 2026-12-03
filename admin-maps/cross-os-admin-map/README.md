@@ -17,5 +17,7 @@ rather than copy wholesale.
 
 ## Viewing
 
-Serve the folder (e.g. `python3 -m http.server`) and open `Main.dc.html`;
+**Live:** <https://rman90.github.io/playbooks/admin-maps/cross-os-admin-map/Main.dc.html>
+
+Locally: serve the folder (e.g. `python3 -m http.server`) and open `Main.dc.html`;
 some browsers block the scripts over file://.

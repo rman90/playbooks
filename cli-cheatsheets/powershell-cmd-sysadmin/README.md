@@ -1,6 +1,12 @@
 # PowerShell and CMD Sysadmin Cheat Sheet
 
-A one-page reference of PowerShell and CMD commands for everyday Windows administration.
+Everyday Windows admin commands side by side in CMD and PowerShell.
+
+| Version | Link |
+| --- | --- |
+| Styled web page | **[Open on GitHub Pages](https://rman90.github.io/playbooks/cli-cheatsheets/powershell-cmd-sysadmin/powershell-cmd-sysadmin-cheat-sheet.html)** |
+| Read on GitHub (Markdown) | [powershell-cmd-sysadmin-cheat-sheet.md](powershell-cmd-sysadmin-cheat-sheet.md) |
+| Source file | [powershell-cmd-sysadmin-cheat-sheet.html](powershell-cmd-sysadmin-cheat-sheet.html) |
 
 ## Sections
 
@@ -8,9 +14,4 @@ A one-page reference of PowerShell and CMD commands for everyday Windows adminis
 2. Sysadmin Workflows
 3. Network Troubleshooting
 
-## Viewing
-
-The cheat sheet is a single self-contained HTML file. Fonts and scripts are bundled inside it, so it works offline.
-
-- **Locally:** download [`powershell-cmd-sysadmin-cheat-sheet.html`](powershell-cmd-sysadmin-cheat-sheet.html) and open it in any browser.
-- **On GitHub:** GitHub shows HTML as source code. To view it rendered, enable GitHub Pages for this repo.
+The HTML file is self-contained. Fonts and scripts are bundled inside it, so a downloaded copy works offline.
