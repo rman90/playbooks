@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux Sysadmin Cheat Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:oklch(0.16 0.018 260);--panel:oklch(0.20 0.018 260);--head:oklch(0.24 0.02 260);--line:oklch(0.30 0.02 260);--rowline:oklch(0.26 0.02 260);--ink:oklch(0.93 0.01 260);--ink2:oklch(0.80 0.012 260);--mute:oklch(0.68 0.015 260);--cmd:oklch(0.75 0.15 70);--ps:oklch(0.75 0.15 250)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+a{color:var(--ps)}a:hover{color:oklch(0.85 0.12 250)}
+h1,h2{margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:40px 24px 64px;display:flex;flex-direction:column;gap:36px}
+.sec{display:flex;flex-direction:column;gap:10px}
+.sh{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:oklch(0.97 0.005 260)}
+.tbl{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.th,.r{display:grid;grid-template-columns:230px minmax(0,1fr) minmax(0,1fr);gap:12px;padding:10px 16px;align-items:center}
+.th{background:var(--head);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.g{padding:8px 16px;background:var(--head);border-top:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.r+.r{border-top:1px solid var(--rowline)}
+.a{font-size:12.5px;line-height:1.45;color:var(--ink2)}
+.c{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
+.chip{display:inline-block;padding:5px 9px;border-radius:5px;font-family:inherit;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.k{background:oklch(0.23 0.03 70);border:1px solid oklch(0.34 0.05 70);color:oklch(0.88 0.06 70)}
+.p{background:oklch(0.22 0.03 250);border:1px solid oklch(0.33 0.06 250);color:oklch(0.86 0.06 250)}
+.na{background:transparent;border:1px dashed var(--line);color:var(--mute);font-style:italic}
+.n{font-size:11.5px;line-height:1.4;color:var(--mute)}
+.tip{display:flex;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:12.5px;line-height:1.75;color:var(--ink2)}
+.tip b{color:oklch(0.93 0.01 260)}
+.tip ol,.tip ul{margin:6px 0 0;padding-left:20px}
+.foot{display:flex;gap:16px;flex-wrap:wrap}
+.foot>.tip{flex:1 1 320px;flex-direction:column;gap:6px}
+@media (max-width:760px){.th{display:none}.r{grid-template-columns:minmax(0,1fr);gap:8px}.c::before{content:attr(data-l);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}}
+
+.g{padding:8px 16px;background:var(--head);border-top:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.tip ol,.tip ul{margin:6px 0 0;padding-left:20px}
+.wrap+.wrap{border-top:1px solid var(--line)}
+.wrap>*{min-width:0;max-width:100%}
+.chip{overflow-wrap:anywhere}
+.c:empty{display:none}
+@media (min-width:761px){.c:empty{display:flex}}
+</style>
+</head>
+<body>
+<div class="wrap" id="part-1">
+<div style="display:flex;flex-direction:column;gap:10px;padding-bottom:24px;border-bottom:1px solid oklch(0.30 0.02 260)">
+<div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:oklch(0.68 0.015 260)">Part 1 of 3</div>
+<h1 style="font-size:28px;font-weight:800;letter-spacing:-0.3px;color:oklch(0.97 0.005 260)">Linux Sysadmin Cheat Sheet</h1>
+<div style="font-size:14px;color:oklch(0.72 0.015 260)">Files and text: moving through folders, listing files, viewing, searching and editing text</div>
+<div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:4px;font-size:12px">
+<div style="display:flex;align-items:center;gap:7px;color:oklch(0.82 0.06 70)"><span style="width:10px;height:10px;border-radius:3px;background:oklch(0.75 0.15 70);display:inline-block"></span>Command (the everyday form)</div>
+<div style="display:flex;align-items:center;gap:7px;color:oklch(0.82 0.06 250)"><span style="width:10px;height:10px;border-radius:3px;background:oklch(0.75 0.15 250);display:inline-block"></span>More options and variations</div>
+</div>
+<div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;margin-top:4px"><a href="#part-1">Part 1 · Files and text</a><a href="#part-2">Part 2 · Sysadmin workflows</a><a href="#part-3">Part 3 · Network troubleshooting</a></div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>1. Navigating directories</h2>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Command</div><div>More options</div></div>
+<div class="r"><div class="a">Show current directory</div><div class="c" data-l="Command"><code class="chip k">pwd</code></div><div class="c" data-l="More options"><code class="chip p">pwd -P</code><span class="n">resolves symlinks to the real path</span></div></div>
+<div class="r"><div class="a">Change directory</div><div class="c" data-l="Command"><code class="chip k">cd /path/to/dir</code></div><div class="c" data-l="More options"><code class="chip p">cd -</code><span class="n">jump back to the previous directory</span></div></div>
+<div class="r"><div class="a">Go up one level</div><div class="c" data-l="Command"><code class="chip k">cd ..</code></div><div class="c" data-l="More options"><code class="chip p">cd ../..</code><span class="n">up two levels</span></div></div>
+<div class="r"><div class="a">Go to the root of the filesystem</div><div class="c" data-l="Command"><code class="chip k">cd /</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Go to your home folder</div><div class="c" data-l="Command"><code class="chip k">cd ~</code><span class="n">or just cd on its own</span></div><div class="c" data-l="More options"><code class="chip p">cd ~alice</code><span class="n">another user&#x27;s home</span></div></div>
+<div class="r"><div class="a">Bookmark a folder, then return</div><div class="c" data-l="Command"><code class="chip k">pushd /path</code><span class="n">later: popd</span></div><div class="c" data-l="More options"><code class="chip p">dirs -v</code><span class="n">show the bookmark stack</span></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>2. Listing and finding files</h2>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Command</div><div>More options</div></div>
+<div class="r"><div class="a">List current folder</div><div class="c" data-l="Command"><code class="chip k">ls</code></div><div class="c" data-l="More options"><code class="chip p">ls -lh</code><span class="n">long format, human-readable sizes</span></div></div>
+<div class="r"><div class="a">Include hidden files</div><div class="c" data-l="Command"><code class="chip k">ls -a</code></div><div class="c" data-l="More options"><code class="chip p">ls -lah</code></div></div>
+<div class="r"><div class="a">List every subfolder too</div><div class="c" data-l="Command"><code class="chip k">ls -R</code></div><div class="c" data-l="More options"><code class="chip p">tree -L 2</code><span class="n">may need installing</span></div></div>
+<div class="r"><div class="a">Filter by pattern or extension</div><div class="c" data-l="Command"><code class="chip k">ls *.log</code></div><div class="c" data-l="More options"><code class="chip p">find . -name &quot;*.log&quot;</code></div></div>
+<div class="r"><div class="a">Sort by last modified</div><div class="c" data-l="Command"><code class="chip k">ls -lt</code></div><div class="c" data-l="More options"><code class="chip p">ls -ltr</code><span class="n">oldest first, newest at the bottom</span></div></div>
+<div class="r"><div class="a">Sort by size</div><div class="c" data-l="Command"><code class="chip k">ls -lS</code></div><div class="c" data-l="More options"><code class="chip p">du -sh * | sort -h</code><span class="n">includes folder sizes</span></div></div>
+<div class="r"><div class="a">Find a file anywhere by name</div><div class="c" data-l="Command"><code class="chip k">find / -name &quot;file.txt&quot; 2&gt;/dev/null</code></div><div class="c" data-l="More options"><code class="chip p">locate file.txt</code><span class="n">needs plocate or mlocate; refresh with sudo updatedb</span></div></div>
+<div class="r"><div class="a">Files changed recently</div><div class="c" data-l="Command"><code class="chip k">find . -mtime -1</code><span class="n">last 24 hours</span></div><div class="c" data-l="More options"><code class="chip p">find . -mmin -30</code><span class="n">last 30 minutes</span></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><polyline points="14,3 14,8 19,8"></polyline><line x1="9" y1="13" x2="15" y2="13"></line><line x1="9" y1="17" x2="15" y2="17"></line></svg>3. Viewing file contents</h2>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Command</div><div>More options</div></div>
+<div class="r"><div class="a">Print the whole file</div><div class="c" data-l="Command"><code class="chip k">cat file.txt</code></div><div class="c" data-l="More options"><code class="chip p">cat -n file.txt</code><span class="n">with line numbers</span></div></div>
+<div class="r"><div class="a">Page through one screen at a time</div><div class="c" data-l="Command"><code class="chip k">less file.txt</code><span class="n">q quits, / searches</span></div><div class="c" data-l="More options"><code class="chip p">less +F file.txt</code><span class="n">follow mode; Ctrl+C to stop following</span></div></div>
+<div class="r"><div class="a">First or last N lines</div><div class="c" data-l="Command"><code class="chip k">head -n 20 file.txt</code><code class="chip k">tail -n 20 file.txt</code></div><div class="c" data-l="More options"><code class="chip p">sed -n &#x27;10,20p&#x27; file.txt</code><span class="n">lines 10 to 20 only</span></div></div>
+<div class="r"><div class="a">Live-follow a growing log file</div><div class="c" data-l="Command"><code class="chip k">tail -f file.log</code></div><div class="c" data-l="More options"><code class="chip p">tail -F file.log</code><span class="n">keeps following after log rotation</span></div></div>
+<div class="r"><div class="a">Count the lines in a file</div><div class="c" data-l="Command"><code class="chip k">wc -l file.txt</code></div><div class="c" data-l="More options"><code class="chip p">wc -w file.txt</code><span class="n">count words instead</span></div></div>
+<div class="r"><div class="a">What kind of file is this?</div><div class="c" data-l="Command"><code class="chip k">file file.txt</code></div><div class="c" data-l="More options"><code class="chip p">stat file.txt</code><span class="n">size, permissions and timestamps</span></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>4. Searching and parsing text</h2>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Command</div><div>More options</div></div>
+<div class="r"><div class="a">Find a string in a file</div><div class="c" data-l="Command"><code class="chip k">grep &quot;text&quot; file.txt</code></div><div class="c" data-l="More options"><code class="chip p">grep -n &quot;text&quot; file.txt</code><span class="n">show line numbers</span></div></div>
+<div class="r"><div class="a">Case-insensitive search</div><div class="c" data-l="Command"><code class="chip k">grep -i &quot;text&quot; file.txt</code></div><div class="c" data-l="More options"><code class="chip p">grep -c &quot;text&quot; file.txt</code><span class="n">count matches only</span></div></div>
+<div class="r"><div class="a">Search folders recursively</div><div class="c" data-l="Command"><code class="chip k">grep -r &quot;text&quot; /var/log</code></div><div class="c" data-l="More options"><code class="chip p">grep -rl &quot;text&quot; .</code><span class="n">file names only</span></div></div>
+<div class="r"><div class="a">Search using a regex pattern</div><div class="c" data-l="Command"><code class="chip k">grep -E &quot;^(ERROR|WARN)&quot; file.txt</code></div><div class="c" data-l="More options"><code class="chip p">grep -P &quot;\d{3}&quot; file.txt</code><span class="n">Perl-style regex</span></div></div>
+<div class="r"><div class="a">Search for an exact literal phrase</div><div class="c" data-l="Command"><code class="chip k">grep -F &quot;a.b*c&quot; file.txt</code></div><div class="c" data-l="More options"><code class="chip p">grep -w &quot;word&quot; file.txt</code><span class="n">whole words only</span></div></div>
+<div class="r"><div class="a">Exclude matching lines</div><div class="c" data-l="Command"><code class="chip k">grep -v &quot;DEBUG&quot; file.txt</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Show lines around each match</div><div class="c" data-l="Command"><code class="chip k">grep -C 3 &quot;text&quot; file.txt</code></div><div class="c" data-l="More options"><code class="chip p">grep -A 5 &quot;text&quot; file.txt</code><span class="n">-A after, -B before</span></div></div>
+<div class="r"><div class="a">Pull out one column</div><div class="c" data-l="Command"><code class="chip k">awk &#x27;{print $1}&#x27; file.txt</code></div><div class="c" data-l="More options"><code class="chip p">cut -d: -f1 /etc/passwd</code><span class="n">split on a delimiter</span></div></div>
+<div class="r"><div class="a">Find and replace</div><div class="c" data-l="Command"><code class="chip k">sed &#x27;s/old/new/g&#x27; file.txt</code></div><div class="c" data-l="More options"><code class="chip p">sed -i.bak &#x27;s/old/new/g&#x27; file.txt</code><span class="n">edits in place and keeps a .bak copy</span></div></div>
+<div class="r"><div class="a">Count unique lines</div><div class="c" data-l="Command"><code class="chip k">sort file.txt | uniq -c</code></div><div class="c" data-l="More options"><code class="chip p">sort file.txt | uniq -c | sort -rn | head</code><span class="n">most common first</span></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"></path></svg>5. Editing files</h2>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Command</div><div>More options</div></div>
+<div class="r"><div class="a">Open in nano (easiest)</div><div class="c" data-l="Command"><code class="chip k">nano file.txt</code><span class="n">Ctrl+O saves, Ctrl+X exits</span></div><div class="c" data-l="More options"><code class="chip p">sudo nano /etc/hosts</code><span class="n">system files need sudo</span></div></div>
+<div class="r"><div class="a">Open in vim</div><div class="c" data-l="Command"><code class="chip k">vim file.txt</code><span class="n">i to type, Esc then :wq to save and quit</span></div><div class="c" data-l="More options"><code class="chip p">:q!</code><span class="n">quit without saving</span></div></div>
+<div class="r"><div class="a">Edit a system file safely</div><div class="c" data-l="Command"><code class="chip k">sudoedit /etc/ssh/sshd_config</code></div><div class="c" data-l="More options"><code class="chip p">sudo visudo</code><span class="n">always use this for the sudoers file</span></div></div>
+<div class="r"><div class="a">Create an empty file</div><div class="c" data-l="Command"><code class="chip k">touch newfile.txt</code></div><div class="c" data-l="More options"><code class="chip p">&gt; newfile.txt</code><span class="n">creates it, or empties an existing file</span></div></div>
+<div class="r"><div class="a">Open in VS Code</div><div class="c" data-l="Command"><code class="chip k">code file.txt</code></div><div class="c" data-l="More options"><code class="chip p">code .</code><span class="n">opens the current folder</span></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>6. Copy, move, delete and permissions</h2>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Command</div><div>More options</div></div>
+<div class="r"><div class="a">Copy a file</div><div class="c" data-l="Command"><code class="chip k">cp src.txt dst.txt</code></div><div class="c" data-l="More options"><code class="chip p">cp -a src/ dst/</code><span class="n">whole folder, keeps permissions and timestamps</span></div></div>
+<div class="r"><div class="a">Move or rename</div><div class="c" data-l="Command"><code class="chip k">mv old.txt new.txt</code></div><div class="c" data-l="More options"><code class="chip p">mv -i old.txt new.txt</code><span class="n">asks before overwriting</span></div></div>
+<div class="r"><div class="a">Make a folder</div><div class="c" data-l="Command"><code class="chip k">mkdir logs</code></div><div class="c" data-l="More options"><code class="chip p">mkdir -p a/b/c</code><span class="n">creates parent folders too</span></div></div>
+<div class="r"><div class="a">Delete a file</div><div class="c" data-l="Command"><code class="chip k">rm file.txt</code></div><div class="c" data-l="More options"><code class="chip p">rm -i file.txt</code><span class="n">asks before each delete</span></div></div>
+<div class="r"><div class="a">Delete a folder</div><div class="c" data-l="Command"><code class="chip k">rmdir dir</code><span class="n">empty folders only</span></div><div class="c" data-l="More options"><code class="chip p">rm -rf dir</code><span class="n">no recycle bin and no undo; check the path twice</span></div></div>
+<div class="r"><div class="a">Change permissions</div><div class="c" data-l="Command"><code class="chip k">chmod 644 file.txt</code></div><div class="c" data-l="More options"><code class="chip p">chmod +x script.sh</code><code class="chip p">chmod -R u+rwX dir</code></div></div>
+<div class="r"><div class="a">Change owner</div><div class="c" data-l="Command"><code class="chip k">chown alice:alice file.txt</code></div><div class="c" data-l="More options"><code class="chip p">chown -R alice:alice dir</code></div></div>
+<div class="r"><div class="a">Archive and extract</div><div class="c" data-l="Command"><code class="chip k">tar -czf backup.tar.gz dir/</code></div><div class="c" data-l="More options"><code class="chip p">tar -xzf backup.tar.gz -C /dest</code></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4,7 10,7 10,17 16,17"></polyline><polyline points="13,14 16,17 13,20"></polyline></svg>7. Redirection, piping and shortcuts</h2>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Command</div><div>More options</div></div>
+<div class="r"><div class="a">Send output to a file (overwrite)</div><div class="c" data-l="Command"><code class="chip k">command &gt; out.txt</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Append output to a file</div><div class="c" data-l="Command"><code class="chip k">command &gt;&gt; out.txt</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Save errors too</div><div class="c" data-l="Command"><code class="chip k">command 2&gt; errors.txt</code></div><div class="c" data-l="More options"><code class="chip p">command &gt; all.txt 2&gt;&amp;1</code><span class="n">output and errors in one file</span></div></div>
+<div class="r"><div class="a">Throw output away</div><div class="c" data-l="Command"><code class="chip k">command &gt; /dev/null 2&gt;&amp;1</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Pipe output into another command</div><div class="c" data-l="Command"><code class="chip k">ls | grep .txt</code></div><div class="c" data-l="More options"><code class="chip p">ps aux | grep nginx | wc -l</code></div></div>
+<div class="r"><div class="a">Show output and save it</div><div class="c" data-l="Command"><code class="chip k">command | tee out.txt</code></div><div class="c" data-l="More options"><code class="chip p">echo text | sudo tee /etc/file</code><span class="n">write to a root-owned file</span></div></div>
+<div class="r"><div class="a">Run the next command only if...</div><div class="c" data-l="Command"><code class="chip k">cmd1 &amp;&amp; cmd2</code><span class="n">...the first succeeded</span></div><div class="c" data-l="More options"><code class="chip p">cmd1 || cmd2</code><span class="n">...the first failed</span></div></div>
+<div class="r"><div class="a">Browse command history</div><div class="c" data-l="Command"><code class="chip k">history</code><span class="n">or the up and down arrow keys</span></div><div class="c" data-l="More options"><code class="chip p">Ctrl+R</code><span class="n">search history as you type</span></div></div>
+<div class="r"><div class="a">Re-run the last command</div><div class="c" data-l="Command"><code class="chip k">!!</code></div><div class="c" data-l="More options"><code class="chip p">sudo !!</code><span class="n">re-run it as root</span></div></div>
+<div class="r"><div class="a">Auto-complete a path</div><div class="c" data-l="Command"><code class="chip k">Tab</code></div><div class="c" data-l="More options"><code class="chip p">Tab Tab</code><span class="n">lists every match</span></div></div>
+</div>
+</div>
+<div class="foot">
+<div class="tip"><b>Wildcards</b><div><code class="chip p" style="padding:1px 6px">*</code> any run of characters &nbsp;·&nbsp; <code class="chip p" style="padding:1px 6px">?</code> exactly one character &nbsp;·&nbsp; <code class="chip p" style="padding:1px 6px">[abc]</code> one of these &nbsp;·&nbsp; <code class="chip p" style="padding:1px 6px">{a,b}</code> expands to both</div></div>
+<div class="tip"><b>Getting help</b><div>man ls → full manual (q quits)<br>ls --help → quick option list<br>apropos disk → find commands by keyword<br>type ls / which ls → where a command comes from</div></div>
+<div class="tip"><b>Keyboard shortcuts</b><div>Ctrl+C → stop the running command<br>Ctrl+Z → pause it (fg resumes)<br>Ctrl+L → clear the screen<br>Ctrl+A / Ctrl+E → start / end of line<br>Ctrl+D → log out</div></div>
+</div>
+</div>
+<div class="wrap" id="part-2">
+<div style="display:flex;flex-direction:column;gap:10px;padding-bottom:24px;border-bottom:1px solid oklch(0.30 0.02 260)">
+<div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:oklch(0.68 0.015 260)">Part 2 of 3 · Linux Sysadmin Cheat Sheet</div>
+<h1 style="font-size:28px;font-weight:800;letter-spacing:-0.3px;color:oklch(0.97 0.005 260)">Sysadmin workflows</h1>
+<div style="font-size:14px;color:oklch(0.72 0.015 260)">Processes, CPU, memory and disk, services, users, logs and packages. Prefix with sudo for anything that changes state.</div>
+<div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:4px;font-size:12px">
+<div style="display:flex;align-items:center;gap:7px;color:oklch(0.82 0.06 70)"><span style="width:10px;height:10px;border-radius:3px;background:oklch(0.75 0.15 70);display:inline-block"></span>Command (the everyday form)</div>
+<div style="display:flex;align-items:center;gap:7px;color:oklch(0.82 0.06 250)"><span style="width:10px;height:10px;border-radius:3px;background:oklch(0.75 0.15 250);display:inline-block"></span>More options and variations</div>
+</div>
+
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"></rect><line x1="6" y1="2" x2="6" y2="6"></line><line x1="12" y1="2" x2="12" y2="6"></line><line x1="18" y1="2" x2="18" y2="6"></line><line x1="6" y1="18" x2="6" y2="22"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="18" y1="18" x2="18" y2="22"></line><line x1="2" y1="6" x2="6" y2="6"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="2" y1="18" x2="6" y2="18"></line><line x1="18" y1="6" x2="22" y2="6"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="18" y1="18" x2="22" y2="18"></line></svg>8. Processes and uptime</h2>
+<div class="tip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ps)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:4px"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="11" x2="12" y2="16.5"></line><line x1="12" y1="7.5" x2="12" y2="7.51"></line></svg><div><b>ps vs. top</b> — <code class="chip k" style="padding:1px 6px">ps</code> takes a one-off snapshot of running processes, so it is good for scripts and grep. <code class="chip k" style="padding:1px 6px">top</code> (or the friendlier <code class="chip k" style="padding:1px 6px">htop</code>) is a live view that refreshes every few seconds, the closest thing to Task Manager. Rule of thumb: use ps to find something, top to watch something.</div></div>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Command</div><div>More options</div></div>
+<div class="r"><div class="a">List all running processes</div><div class="c" data-l="Command"><code class="chip k">ps aux</code></div><div class="c" data-l="More options"><code class="chip p">ps -ef --forest</code><span class="n">shows parent and child processes as a tree</span></div></div>
+<div class="r"><div class="a">Find a specific process</div><div class="c" data-l="Command"><code class="chip k">pgrep -a nginx</code></div><div class="c" data-l="More options"><code class="chip p">ps aux | grep [n]ginx</code><span class="n">the brackets stop grep matching itself</span></div></div>
+<div class="r"><div class="a">Live process view (like Task Manager)</div><div class="c" data-l="Command"><code class="chip k">top</code><span class="n">q quits, M sorts by memory, P by CPU</span></div><div class="c" data-l="More options"><code class="chip p">htop</code><span class="n">may need installing</span></div></div>
+<div class="r"><div class="a">Top memory users</div><div class="c" data-l="Command"><code class="chip k">ps aux --sort=-%mem | head</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Top CPU users</div><div class="c" data-l="Command"><code class="chip k">ps aux --sort=-%cpu | head</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">End a process by name</div><div class="c" data-l="Command"><code class="chip k">pkill nginx</code></div><div class="c" data-l="More options"><code class="chip p">killall nginx</code></div></div>
+<div class="r"><div class="a">End a process by PID</div><div class="c" data-l="Command"><code class="chip k">kill 1234</code><span class="n">asks it to exit cleanly (SIGTERM)</span></div><div class="c" data-l="More options"><code class="chip p">kill -9 1234</code><span class="n">forces it (SIGKILL); last resort</span></div></div>
+<div class="r"><div class="a">Run something in the background</div><div class="c" data-l="Command"><code class="chip k">command &amp;</code></div><div class="c" data-l="More options"><code class="chip p">nohup command &amp;</code><span class="n">keeps running after you log out</span></div></div>
+<div class="r"><div class="a">List and resume background jobs</div><div class="c" data-l="Command"><code class="chip k">jobs</code></div><div class="c" data-l="More options"><code class="chip p">fg %1</code><code class="chip p">bg %1</code></div></div>
+<div class="r"><div class="a">Show uptime and load average</div><div class="c" data-l="Command"><code class="chip k">uptime</code></div><div class="c" data-l="More options"><code class="chip p">w</code><span class="n">also shows who is logged in</span></div></div>
+<div class="r"><div class="a">Show last boot time</div><div class="c" data-l="Command"><code class="chip k">uptime -s</code></div><div class="c" data-l="More options"><code class="chip p">who -b</code></div></div>
+<div class="r"><div class="a">Which process has a file open</div><div class="c" data-l="Command"><code class="chip k">lsof /path/to/file</code></div><div class="c" data-l="More options"><code class="chip p">fuser -v /path/to/file</code></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="15" x2="4" y2="15"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="15" x2="23" y2="15"></line></svg>9. CPU, memory and disk</h2>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Command</div><div>More options</div></div>
+<div class="r"><div class="a">CPU model and core count</div><div class="c" data-l="Command"><code class="chip k">lscpu</code></div><div class="c" data-l="More options"><code class="chip p">nproc</code><span class="n">number of cores only</span></div></div>
+<div class="r"><div class="a">Overall CPU usage</div><div class="c" data-l="Command"><code class="chip k">top -bn1 | head -5</code></div><div class="c" data-l="More options"><code class="chip p">mpstat 1 5</code><span class="n">five 1-second samples; sysstat package</span></div></div>
+<div class="r"><div class="a">Total, used and free memory</div><div class="c" data-l="Command"><code class="chip k">free -h</code></div><div class="c" data-l="More options"><code class="chip p">cat /proc/meminfo</code></div></div>
+<div class="r"><div class="a">Memory and CPU over time</div><div class="c" data-l="Command"><code class="chip k">vmstat 2 5</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Free disk space</div><div class="c" data-l="Command"><code class="chip k">df -h</code></div><div class="c" data-l="More options"><code class="chip p">df -hT</code><span class="n">also shows filesystem type</span></div></div>
+<div class="r"><div class="a">What is using the space</div><div class="c" data-l="Command"><code class="chip k">du -sh /var/* | sort -h</code></div><div class="c" data-l="More options"><code class="chip p">ncdu /</code><span class="n">interactive; may need installing</span></div></div>
+<div class="r"><div class="a">Disks and partitions</div><div class="c" data-l="Command"><code class="chip k">lsblk</code></div><div class="c" data-l="More options"><code class="chip p">sudo fdisk -l</code></div></div>
+<div class="r"><div class="a">Disk I/O activity</div><div class="c" data-l="Command"><code class="chip k">iostat -xz 2</code><span class="n">sysstat package</span></div><div class="c" data-l="More options"><code class="chip p">sudo iotop</code><span class="n">per-process I/O</span></div></div>
+<div class="r"><div class="a">OS and kernel version</div><div class="c" data-l="Command"><code class="chip k">uname -a</code></div><div class="c" data-l="More options"><code class="chip p">cat /etc/os-release</code><code class="chip p">hostnamectl</code></div></div>
+<div class="r"><div class="a">Hardware summary</div><div class="c" data-l="Command"><code class="chip k">sudo lshw -short</code></div><div class="c" data-l="More options"><code class="chip p">sudo dmidecode -t system</code></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>10. Services (start, stop, restart)</h2>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Command</div><div>More options</div></div>
+<div class="r"><div class="a">Check a service</div><div class="c" data-l="Command"><code class="chip k">systemctl status nginx</code></div><div class="c" data-l="More options"><code class="chip p">systemctl is-active nginx</code><span class="n">one-word answer, good for scripts</span></div></div>
+<div class="r"><div class="a">Start a service</div><div class="c" data-l="Command"><code class="chip k">sudo systemctl start nginx</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Stop a service</div><div class="c" data-l="Command"><code class="chip k">sudo systemctl stop nginx</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Restart a service</div><div class="c" data-l="Command"><code class="chip k">sudo systemctl restart nginx</code></div><div class="c" data-l="More options"><code class="chip p">sudo systemctl reload nginx</code><span class="n">re-reads config without dropping connections</span></div></div>
+<div class="r"><div class="a">Start at boot</div><div class="c" data-l="Command"><code class="chip k">sudo systemctl enable nginx</code></div><div class="c" data-l="More options"><code class="chip p">sudo systemctl enable --now nginx</code><span class="n">enable and start in one go</span></div></div>
+<div class="r"><div class="a">Don&#x27;t start at boot</div><div class="c" data-l="Command"><code class="chip k">sudo systemctl disable nginx</code></div><div class="c" data-l="More options"><code class="chip p">sudo systemctl mask nginx</code><span class="n">blocks it from starting at all</span></div></div>
+<div class="r"><div class="a">List running services</div><div class="c" data-l="Command"><code class="chip k">systemctl list-units --type=service --state=running</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">List failed services</div><div class="c" data-l="Command"><code class="chip k">systemctl --failed</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">After editing a unit file</div><div class="c" data-l="Command"><code class="chip k">sudo systemctl daemon-reload</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Older systems without systemd</div><div class="c" data-l="Command"><code class="chip k">service nginx status</code></div><div class="c" data-l="More options"><code class="chip p">service --status-all</code><span class="n">list every service</span></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"></path><circle cx="10" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>11. Users and sessions</h2>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Command</div><div>More options</div></div>
+<div class="r"><div class="a">Who am I</div><div class="c" data-l="Command"><code class="chip k">whoami</code></div><div class="c" data-l="More options"><code class="chip p">id</code><span class="n">user ID, group ID and all groups</span></div></div>
+<div class="r"><div class="a">Who is logged in now</div><div class="c" data-l="Command"><code class="chip k">who</code></div><div class="c" data-l="More options"><code class="chip p">w</code><span class="n">and what they are running</span></div></div>
+<div class="r"><div class="a">Login history</div><div class="c" data-l="Command"><code class="chip k">last</code></div><div class="c" data-l="More options"><code class="chip p">sudo lastb</code><span class="n">failed logins</span></div></div>
+<div class="r"><div class="a">Add a user</div><div class="c" data-l="Command"><code class="chip k">sudo adduser alice</code><span class="n">Debian/Ubuntu; interactive</span></div><div class="c" data-l="More options"><code class="chip p">sudo useradd -m -s /bin/bash alice</code></div></div>
+<div class="r"><div class="a">Set or reset a password</div><div class="c" data-l="Command"><code class="chip k">sudo passwd alice</code></div><div class="c" data-l="More options"><code class="chip p">sudo chage -l alice</code><span class="n">password expiry details</span></div></div>
+<div class="r"><div class="a">Add a user to a group</div><div class="c" data-l="Command"><code class="chip k">sudo usermod -aG sudo alice</code><span class="n">-a keeps existing groups; the admin group is wheel on RHEL</span></div><div class="c" data-l="More options"><code class="chip p">groups alice</code><span class="n">check their groups</span></div></div>
+<div class="r"><div class="a">Lock or unlock an account</div><div class="c" data-l="Command"><code class="chip k">sudo usermod -L alice</code></div><div class="c" data-l="More options"><code class="chip p">sudo usermod -U alice</code></div></div>
+<div class="r"><div class="a">Delete a user</div><div class="c" data-l="Command"><code class="chip k">sudo deluser alice</code></div><div class="c" data-l="More options"><code class="chip p">sudo userdel -r alice</code><span class="n">also removes their home folder</span></div></div>
+<div class="r"><div class="a">Switch to another user</div><div class="c" data-l="Command"><code class="chip k">su - alice</code></div><div class="c" data-l="More options"><code class="chip p">sudo -i</code><span class="n">root shell</span></div></div>
+<div class="r"><div class="a">Run one command as someone else</div><div class="c" data-l="Command"><code class="chip k">sudo -u alice command</code></div><div class="c" data-l="More options"><code class="chip p">sudo -l</code><span class="n">what am I allowed to run with sudo?</span></div></div>
+<div class="r"><div class="a">Log a user out</div><div class="c" data-l="Command"><code class="chip k">sudo loginctl terminate-user alice</code></div><div class="c" data-l="More options"><code class="chip p">sudo pkill -KILL -u alice</code></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><polyline points="14,3 14,8 19,8"></polyline><line x1="9" y1="13" x2="15" y2="13"></line><line x1="9" y1="17" x2="15" y2="17"></line></svg>12. Logs</h2>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Command</div><div>More options</div></div>
+<div class="r"><div class="a">Everything since boot</div><div class="c" data-l="Command"><code class="chip k">journalctl -b</code></div><div class="c" data-l="More options"><code class="chip p">journalctl -b -1</code><span class="n">the previous boot</span></div></div>
+<div class="r"><div class="a">Follow logs live</div><div class="c" data-l="Command"><code class="chip k">journalctl -f</code></div><div class="c" data-l="More options"><code class="chip p">tail -f /var/log/syslog</code><span class="n">/var/log/messages on RHEL</span></div></div>
+<div class="r"><div class="a">One service only</div><div class="c" data-l="Command"><code class="chip k">journalctl -u nginx</code></div><div class="c" data-l="More options"><code class="chip p">journalctl -u nginx --since &quot;1 hour ago&quot;</code></div></div>
+<div class="r"><div class="a">Errors only</div><div class="c" data-l="Command"><code class="chip k">journalctl -p err -b</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Kernel and hardware messages</div><div class="c" data-l="Command"><code class="chip k">dmesg -T</code></div><div class="c" data-l="More options"><code class="chip p">journalctl -k</code></div></div>
+<div class="r"><div class="a">Logins and sudo use</div><div class="c" data-l="Command"><code class="chip k">sudo tail /var/log/auth.log</code><span class="n">Debian/Ubuntu</span></div><div class="c" data-l="More options"><code class="chip p">sudo tail /var/log/secure</code><span class="n">RHEL/Fedora</span></div></div>
+<div class="r"><div class="a">Disk space used by logs</div><div class="c" data-l="Command"><code class="chip k">journalctl --disk-usage</code></div><div class="c" data-l="More options"><code class="chip p">sudo journalctl --vacuum-time=7d</code><span class="n">keep only 7 days</span></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>13. Packages</h2>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Debian / Ubuntu (apt)</div><div>RHEL / Fedora (dnf)</div></div>
+<div class="r"><div class="a">Refresh the package list</div><div class="c" data-l="Debian / Ubuntu (apt)"><code class="chip k">sudo apt update</code></div><div class="c" data-l="RHEL / Fedora (dnf)"><code class="chip p">sudo dnf check-update</code><span class="n">dnf also refreshes automatically</span></div></div>
+<div class="r"><div class="a">Upgrade everything</div><div class="c" data-l="Debian / Ubuntu (apt)"><code class="chip k">sudo apt upgrade</code></div><div class="c" data-l="RHEL / Fedora (dnf)"><code class="chip p">sudo dnf upgrade</code></div></div>
+<div class="r"><div class="a">Install a package</div><div class="c" data-l="Debian / Ubuntu (apt)"><code class="chip k">sudo apt install nginx</code></div><div class="c" data-l="RHEL / Fedora (dnf)"><code class="chip p">sudo dnf install nginx</code></div></div>
+<div class="r"><div class="a">Remove a package</div><div class="c" data-l="Debian / Ubuntu (apt)"><code class="chip k">sudo apt remove nginx</code></div><div class="c" data-l="RHEL / Fedora (dnf)"><code class="chip p">sudo dnf remove nginx</code></div></div>
+<div class="r"><div class="a">Search for a package</div><div class="c" data-l="Debian / Ubuntu (apt)"><code class="chip k">apt search nginx</code></div><div class="c" data-l="RHEL / Fedora (dnf)"><code class="chip p">dnf search nginx</code></div></div>
+<div class="r"><div class="a">Is it installed?</div><div class="c" data-l="Debian / Ubuntu (apt)"><code class="chip k">dpkg -l nginx</code></div><div class="c" data-l="RHEL / Fedora (dnf)"><code class="chip p">rpm -q nginx</code></div></div>
+<div class="r"><div class="a">Which package owns this file</div><div class="c" data-l="Debian / Ubuntu (apt)"><code class="chip k">dpkg -S /usr/sbin/nginx</code></div><div class="c" data-l="RHEL / Fedora (dnf)"><code class="chip p">rpm -qf /usr/sbin/nginx</code></div></div>
+<div class="r"><div class="a">Remove unused dependencies</div><div class="c" data-l="Debian / Ubuntu (apt)"><code class="chip k">sudo apt autoremove</code></div><div class="c" data-l="RHEL / Fedora (dnf)"><code class="chip p">sudo dnf autoremove</code></div></div>
+<div class="r"><div class="a">Is a reboot needed?</div><div class="c" data-l="Debian / Ubuntu (apt)"><code class="chip k">ls /var/run/reboot-required</code><span class="n">the file exists if a reboot is needed</span></div><div class="c" data-l="RHEL / Fedora (dnf)"><code class="chip p">sudo dnf needs-restarting -r</code><span class="n">dnf-utils package</span></div></div>
+</div>
+</div>
+<div class="foot">
+<div class="tip"><b>Signals for kill</b><div>15 TERM → ask nicely (the default)<br>9 KILL → force, no cleanup<br>1 HUP → reload config, for many daemons</div></div>
+<div class="tip"><b>Root access</b><div>sudo command → run one command as root<br>sudo !! → re-run the last command as root<br>sudo -i → root shell (exit to leave)</div></div>
+</div>
+</div>
+<div class="wrap" id="part-3">
+<div style="display:flex;flex-direction:column;gap:10px;padding-bottom:24px;border-bottom:1px solid oklch(0.30 0.02 260)">
+<div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:oklch(0.68 0.015 260)">Part 3 of 3 · Linux Sysadmin Cheat Sheet</div>
+<h1 style="font-size:28px;font-weight:800;letter-spacing:-0.3px;color:oklch(0.97 0.005 260)">Network troubleshooting</h1>
+<div style="font-size:14px;color:oklch(0.72 0.015 260)">Connectivity, IP configuration, DNS, ports, the ip command, dig, and finding a host from an IP or MAC. Many of these need sudo.</div>
+<div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:4px;font-size:12px">
+<div style="display:flex;align-items:center;gap:7px;color:oklch(0.82 0.06 70)"><span style="width:10px;height:10px;border-radius:3px;background:oklch(0.75 0.15 70);display:inline-block"></span>Command (the everyday form)</div>
+<div style="display:flex;align-items:center;gap:7px;color:oklch(0.82 0.06 250)"><span style="width:10px;height:10px;border-radius:3px;background:oklch(0.75 0.15 250);display:inline-block"></span>More options and variations</div>
+</div>
+
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><line x1="3" y1="12" x2="21" y2="12"></line><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"></path></svg>14. Network troubleshooting</h2>
+<div class="tip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ps)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:4px"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="11" x2="12" y2="16.5"></line><line x1="12" y1="7.5" x2="12" y2="7.51"></line></svg><div><b>Work bottom-up</b> — test each layer before moving to the next:<ol><li><code class="chip k" style="padding:1px 6px">ping -c 4 127.0.0.1</code> checks the local network stack</li><li><code class="chip k" style="padding:1px 6px">ip a</code> and <code class="chip k" style="padding:1px 6px">ip r</code> check for a valid IP and default gateway</li><li>Ping the gateway</li><li><code class="chip k" style="padding:1px 6px">ping -c 4 8.8.8.8</code> checks the internet without DNS</li><li>Ping a hostname to test DNS</li><li>Test the service port</li><li><code class="chip k" style="padding:1px 6px">traceroute</code> or <code class="chip k" style="padding:1px 6px">mtr</code> shows where the path dies</li></ol></div></div>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Command</div><div>More options</div></div>
+<div class="g">Reachability</div>
+<div class="r"><div class="a">Ping</div><div class="c" data-l="Command"><code class="chip k">ping -c 4 host</code><span class="n">Linux pings forever without -c</span></div><div class="c" data-l="More options"><code class="chip p">ping -c 4 -M do -s 1472 host</code><span class="n">tests the path MTU</span></div></div>
+<div class="r"><div class="a">Trace the route</div><div class="c" data-l="Command"><code class="chip k">traceroute host</code></div><div class="c" data-l="More options"><code class="chip p">mtr host</code><span class="n">live traceroute with packet loss per hop</span></div></div>
+<div class="r"><div class="a">Test a TCP port</div><div class="c" data-l="Command"><code class="chip k">nc -zv host 443</code></div><div class="c" data-l="More options"><code class="chip p">timeout 3 bash -c &#x27;&lt;/dev/tcp/host/443&#x27; &amp;&amp; echo open</code></div></div>
+<div class="r"><div class="a">Test a website</div><div class="c" data-l="Command"><code class="chip k">curl -I https://site</code></div><div class="c" data-l="More options"><code class="chip p">curl -v https://site</code><span class="n">full request, TLS and headers</span></div></div>
+<div class="g">IP configuration</div>
+<div class="r"><div class="a">Show IP addresses</div><div class="c" data-l="Command"><code class="chip k">ip a</code></div><div class="c" data-l="More options"><code class="chip p">hostname -I</code><span class="n">just the IPs</span></div></div>
+<div class="r"><div class="a">Default gateway and routes</div><div class="c" data-l="Command"><code class="chip k">ip r</code></div><div class="c" data-l="More options"><code class="chip p">ip route get 8.8.8.8</code><span class="n">which interface and gateway a packet would use</span></div></div>
+<div class="r"><div class="a">Interface status</div><div class="c" data-l="Command"><code class="chip k">ip -br link</code></div><div class="c" data-l="More options"><code class="chip p">nmcli device status</code></div></div>
+<div class="r"><div class="a">Renew DHCP lease</div><div class="c" data-l="Command"><code class="chip k">sudo dhclient -r</code><code class="chip k">sudo dhclient</code></div><div class="c" data-l="More options"><code class="chip p">sudo nmcli con up &quot;Wired connection 1&quot;</code><span class="n">NetworkManager; list names with nmcli con show</span></div></div>
+<div class="r"><div class="a">Wi-Fi networks and signal</div><div class="c" data-l="Command"><code class="chip k">nmcli dev wifi list</code></div><div class="c" data-l="More options"><code class="chip p">iw dev wlan0 link</code></div></div>
+<div class="g">DNS</div>
+<div class="r"><div class="a">Look up a name</div><div class="c" data-l="Command"><code class="chip k">dig +short host</code></div><div class="c" data-l="More options"><code class="chip p">host host</code><code class="chip p">nslookup host</code></div></div>
+<div class="r"><div class="a">Ask a specific DNS server</div><div class="c" data-l="Command"><code class="chip k">dig @8.8.8.8 host</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Look up a record type</div><div class="c" data-l="Command"><code class="chip k">dig domain MX</code></div><div class="c" data-l="More options"><code class="chip p">dig domain TXT +short</code></div></div>
+<div class="r"><div class="a">DNS servers in use</div><div class="c" data-l="Command"><code class="chip k">resolvectl status</code></div><div class="c" data-l="More options"><code class="chip p">cat /etc/resolv.conf</code></div></div>
+<div class="r"><div class="a">Flush the DNS cache</div><div class="c" data-l="Command"><code class="chip k">sudo resolvectl flush-caches</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Resolve like apps do (hosts file + DNS)</div><div class="c" data-l="Command"><code class="chip k">getent hosts host</code></div><div class="c" data-l="More options"><code class="chip p">cat /etc/hosts</code><span class="n">local overrides</span></div></div>
+<div class="g">Connections and ports</div>
+<div class="r"><div class="a">All connections with process</div><div class="c" data-l="Command"><code class="chip k">sudo ss -tunap</code></div><div class="c" data-l="More options"><code class="chip p">netstat -tunap</code><span class="n">older net-tools</span></div></div>
+<div class="r"><div class="a">What is listening</div><div class="c" data-l="Command"><code class="chip k">sudo ss -tulpn</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Who owns port 443</div><div class="c" data-l="Command"><code class="chip k">sudo ss -ltnp &#x27;sport = :443&#x27;</code></div><div class="c" data-l="More options"><code class="chip p">sudo lsof -i :443</code></div></div>
+<div class="r"><div class="a">Established connections only</div><div class="c" data-l="Command"><code class="chip k">ss -tn state established</code></div><div class="c" data-l="More options"></div></div>
+<div class="g">Fixes and capture (run as root)</div>
+<div class="r"><div class="a">Bounce an interface</div><div class="c" data-l="Command"><code class="chip k">sudo ip link set eth0 down</code><code class="chip k">sudo ip link set eth0 up</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Restart networking</div><div class="c" data-l="Command"><code class="chip k">sudo systemctl restart NetworkManager</code></div><div class="c" data-l="More options"><code class="chip p">sudo systemctl restart systemd-networkd</code><span class="n">servers without NetworkManager</span></div></div>
+<div class="r"><div class="a">Check proxy settings</div><div class="c" data-l="Command"><code class="chip k">env | grep -i proxy</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Firewall status</div><div class="c" data-l="Command"><code class="chip k">sudo ufw status verbose</code><span class="n">Ubuntu</span></div><div class="c" data-l="More options"><code class="chip p">sudo firewall-cmd --list-all</code><span class="n">RHEL/Fedora</span></div></div>
+<div class="r"><div class="a">Packet capture</div><div class="c" data-l="Command"><code class="chip k">sudo tcpdump -i eth0 port 443</code></div><div class="c" data-l="More options"><code class="chip p">sudo tcpdump -i eth0 -w cap.pcap</code><span class="n">open the file in Wireshark</span></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="2"></rect><line x1="6" y1="11" x2="6" y2="13"></line><line x1="10" y1="11" x2="10" y2="13"></line><line x1="14" y1="11" x2="14" y2="13"></line><line x1="18" y1="11" x2="18" y2="13"></line></svg>15. The ip command and older equivalents</h2>
+<div class="tip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ps)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:4px"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="11" x2="12" y2="16.5"></line><line x1="12" y1="7.5" x2="12" y2="7.51"></line></svg><div><b>ip replaces ifconfig, route and arp</b> — net-tools is deprecated and missing from many new installs. Changes made with ip are lost on reboot; make them permanent with nmcli, netplan (Ubuntu) or your distro's network config files.</div></div>
+<div class="tbl">
+<div class="th"><div>Action</div><div>ip (modern)</div><div>net-tools (older)</div></div>
+<div class="g">Look at interfaces</div>
+<div class="r"><div class="a">List all interfaces</div><div class="c" data-l="ip (modern)"><code class="chip k">ip link</code></div><div class="c" data-l="net-tools (older)"><code class="chip p">ifconfig -a</code></div></div>
+<div class="r"><div class="a">Brief one-line view</div><div class="c" data-l="ip (modern)"><code class="chip k">ip -br a</code></div><div class="c" data-l="net-tools (older)"><code class="chip na">not built in</code></div></div>
+<div class="r"><div class="a">One interface</div><div class="c" data-l="ip (modern)"><code class="chip k">ip a show eth0</code></div><div class="c" data-l="net-tools (older)"><code class="chip p">ifconfig eth0</code></div></div>
+<div class="r"><div class="a">Only interfaces that are up</div><div class="c" data-l="ip (modern)"><code class="chip k">ip link show up</code></div><div class="c" data-l="net-tools (older)"><code class="chip p">ifconfig</code></div></div>
+<div class="r"><div class="a">MAC addresses</div><div class="c" data-l="ip (modern)"><code class="chip k">ip -br link</code></div><div class="c" data-l="net-tools (older)"><code class="chip p">ifconfig -a | grep ether</code></div></div>
+<div class="r"><div class="a">Colour output</div><div class="c" data-l="ip (modern)"><code class="chip k">ip -c a</code></div><div class="c" data-l="net-tools (older)"><code class="chip na">not built in</code></div></div>
+<div class="g">Statistics and settings</div>
+<div class="r"><div class="a">Packet and error counters</div><div class="c" data-l="ip (modern)"><code class="chip k">ip -s link show eth0</code></div><div class="c" data-l="net-tools (older)"><code class="chip p">netstat -i</code></div></div>
+<div class="r"><div class="a">Link speed and duplex</div><div class="c" data-l="ip (modern)"><code class="chip k">sudo ethtool eth0</code><span class="n">separate ethtool package</span></div><div class="c" data-l="net-tools (older)"><code class="chip na">not built in</code></div></div>
+<div class="r"><div class="a">Driver name and version</div><div class="c" data-l="ip (modern)"><code class="chip k">ethtool -i eth0</code></div><div class="c" data-l="net-tools (older)"><code class="chip na">not built in</code></div></div>
+<div class="r"><div class="a">Routing table</div><div class="c" data-l="ip (modern)"><code class="chip k">ip route</code></div><div class="c" data-l="net-tools (older)"><code class="chip p">route -n</code></div></div>
+<div class="r"><div class="a">ARP (neighbour) table</div><div class="c" data-l="ip (modern)"><code class="chip k">ip neigh</code></div><div class="c" data-l="net-tools (older)"><code class="chip p">arp -n</code></div></div>
+<div class="g">Change an interface (run as root; lost on reboot)</div>
+<div class="r"><div class="a">Bring an interface up or down</div><div class="c" data-l="ip (modern)"><code class="chip k">sudo ip link set eth0 up</code><code class="chip k">sudo ip link set eth0 down</code></div><div class="c" data-l="net-tools (older)"><code class="chip p">sudo ifconfig eth0 up</code></div></div>
+<div class="r"><div class="a">Add an IP address</div><div class="c" data-l="ip (modern)"><code class="chip k">sudo ip addr add 192.168.1.50/24 dev eth0</code></div><div class="c" data-l="net-tools (older)"><code class="chip p">sudo ifconfig eth0 192.168.1.50 netmask 255.255.255.0</code></div></div>
+<div class="r"><div class="a">Remove an IP address</div><div class="c" data-l="ip (modern)"><code class="chip k">sudo ip addr del 192.168.1.50/24 dev eth0</code></div><div class="c" data-l="net-tools (older)"><code class="chip na">not built in</code></div></div>
+<div class="r"><div class="a">Set the default gateway</div><div class="c" data-l="ip (modern)"><code class="chip k">sudo ip route add default via 192.168.1.1</code></div><div class="c" data-l="net-tools (older)"><code class="chip p">sudo route add default gw 192.168.1.1</code></div></div>
+<div class="r"><div class="a">Change the MTU</div><div class="c" data-l="ip (modern)"><code class="chip k">sudo ip link set eth0 mtu 9000</code></div><div class="c" data-l="net-tools (older)"><code class="chip p">sudo ifconfig eth0 mtu 9000</code></div></div>
+<div class="r"><div class="a">Clear the ARP table</div><div class="c" data-l="ip (modern)"><code class="chip k">sudo ip neigh flush all</code></div><div class="c" data-l="net-tools (older)"><code class="chip p">sudo arp -d 192.168.1.50</code></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4,17 10,11 4,5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>16. dig options</h2>
+<div class="tip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ps)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:4px"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="11" x2="12" y2="16.5"></line><line x1="12" y1="7.5" x2="12" y2="7.51"></line></svg><div><b>dig is the standard DNS tool on Linux</b> — install it with <code class="chip k" style="padding:1px 6px">sudo apt install dnsutils</code> or <code class="chip k" style="padding:1px 6px">sudo dnf install bind-utils</code>. <code class="chip k" style="padding:1px 6px">nslookup</code> is in the same package and works just like it does on Windows.</div></div>
+<div class="tbl">
+<div class="th"><div>Action</div><div>dig</div><div>host / nslookup</div></div>
+<div class="g">Everyday lookups</div>
+<div class="r"><div class="a">Basic lookup</div><div class="c" data-l="dig"><code class="chip k">dig example.com</code></div><div class="c" data-l="host / nslookup"><code class="chip p">host example.com</code></div></div>
+<div class="r"><div class="a">Just the answer</div><div class="c" data-l="dig"><code class="chip k">dig +short example.com</code></div><div class="c" data-l="host / nslookup"></div></div>
+<div class="r"><div class="a">Answer section only</div><div class="c" data-l="dig"><code class="chip k">dig +noall +answer example.com</code></div><div class="c" data-l="host / nslookup"></div></div>
+<div class="r"><div class="a">Ask a specific server</div><div class="c" data-l="dig"><code class="chip k">dig @1.1.1.1 example.com</code></div><div class="c" data-l="host / nslookup"><code class="chip p">nslookup example.com 1.1.1.1</code></div></div>
+<div class="r"><div class="a">Reverse lookup (IP to name)</div><div class="c" data-l="dig"><code class="chip k">dig -x 192.168.1.50</code></div><div class="c" data-l="host / nslookup"><code class="chip p">host 192.168.1.50</code></div></div>
+<div class="g">Record types</div>
+<div class="r"><div class="a">Mail servers</div><div class="c" data-l="dig"><code class="chip k">dig example.com MX</code></div><div class="c" data-l="host / nslookup"><code class="chip p">host -t MX example.com</code></div></div>
+<div class="r"><div class="a">Name servers</div><div class="c" data-l="dig"><code class="chip k">dig example.com NS</code></div><div class="c" data-l="host / nslookup"><code class="chip p">host -t NS example.com</code></div></div>
+<div class="r"><div class="a">Text records (SPF, verification)</div><div class="c" data-l="dig"><code class="chip k">dig example.com TXT</code></div><div class="c" data-l="host / nslookup"><code class="chip p">host -t TXT example.com</code></div></div>
+<div class="r"><div class="a">Start of authority</div><div class="c" data-l="dig"><code class="chip k">dig example.com SOA</code></div><div class="c" data-l="host / nslookup"><code class="chip p">host -t SOA example.com</code></div></div>
+<div class="g">Deeper troubleshooting</div>
+<div class="r"><div class="a">Trace delegation from the root servers</div><div class="c" data-l="dig"><code class="chip k">dig +trace example.com</code></div><div class="c" data-l="host / nslookup"><code class="chip na">not built in</code></div></div>
+<div class="r"><div class="a">Use TCP instead of UDP</div><div class="c" data-l="dig"><code class="chip k">dig +tcp example.com</code></div><div class="c" data-l="host / nslookup"></div></div>
+<div class="r"><div class="a">Timeout and retries</div><div class="c" data-l="dig"><code class="chip k">dig +time=5 +tries=2 example.com</code></div><div class="c" data-l="host / nslookup"><code class="chip p">nslookup -timeout=5 -retry=2 example.com</code></div></div>
+<div class="r"><div class="a">Zone transfer (list the whole zone)</div><div class="c" data-l="dig"><code class="chip k">dig AXFR example.com @ns1.example.com</code><span class="n">usually refused unless the server allows transfers</span></div><div class="c" data-l="host / nslookup"><code class="chip p">host -l example.com ns1.example.com</code></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"></rect><line x1="8" y1="20" x2="16" y2="20"></line><line x1="12" y1="16" x2="12" y2="20"></line></svg>17. Hostname from an IP or MAC address</h2>
+<div class="tip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ps)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:4px"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="11" x2="12" y2="16.5"></line><line x1="12" y1="7.5" x2="12" y2="7.51"></line></svg><div><b>When a lookup comes back empty</b><ul><li>ARP only sees the local subnet. From another subnet you get your router's MAC, not the device's, so use the DHCP lease or the router or firewall's lease table.</li><li>Linux writes MAC addresses in lowercase with colons, as in aa:bb:cc:dd:ee:ff. Use grep -i so case doesn't matter.</li><li>Reverse DNS returns nothing if the device has no PTR record, and nmblookup returns nothing if NetBIOS is disabled or blocked. When both fail, the DHCP lease is usually the best source.</li></ul></div></div>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Command</div><div>More options</div></div>
+<div class="g">IP address to hostname</div>
+<div class="r"><div class="a">Reverse DNS lookup</div><div class="c" data-l="Command"><code class="chip k">dig -x 192.168.1.50 +short</code></div><div class="c" data-l="More options"><code class="chip p">host 192.168.1.50</code></div></div>
+<div class="r"><div class="a">Resolve using the OS resolver</div><div class="c" data-l="Command"><code class="chip k">getent hosts 192.168.1.50</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">NetBIOS name (Windows hosts)</div><div class="c" data-l="Command"><code class="chip k">nmblookup -A 192.168.1.50</code><span class="n">samba tools; needs UDP 137 open</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">mDNS name (printers, Macs, IoT)</div><div class="c" data-l="Command"><code class="chip k">avahi-resolve -a 192.168.1.50</code><span class="n">avahi-utils package</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">This machine&#x27;s own name</div><div class="c" data-l="Command"><code class="chip k">hostname</code></div><div class="c" data-l="More options"><code class="chip p">hostnamectl</code></div></div>
+<div class="g">MAC address to hostname (find the IP first, then resolve it)</div>
+<div class="r"><div class="a">1. Fill the ARP table</div><div class="c" data-l="Command"><code class="chip k">ping -c 1 192.168.1.50</code></div><div class="c" data-l="More options"><code class="chip p">sudo nmap -sn 192.168.1.0/24</code><span class="n">sweeps the whole subnet</span></div></div>
+<div class="r"><div class="a">2. Find the IP for a MAC</div><div class="c" data-l="Command"><code class="chip k">ip neigh | grep -i &quot;aa:bb:cc:dd:ee:ff&quot;</code></div><div class="c" data-l="More options"><code class="chip p">arp -n | grep -i &quot;aa:bb:cc:dd:ee:ff&quot;</code></div></div>
+<div class="r"><div class="a">3. Turn that IP into a name</div><div class="c" data-l="Command"><code class="chip k">dig -x &lt;ip&gt; +short</code></div><div class="c" data-l="More options"><code class="chip p">host &lt;ip&gt;</code></div></div>
+<div class="r"><div class="a">All three steps in one line</div><div class="c" data-l="Command"><code class="chip k">ip neigh | grep -i &quot;aa:bb:cc:dd:ee:ff&quot; | awk &#x27;{print $1}&#x27; | xargs -r -n1 host</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Scan the subnet for MACs and names</div><div class="c" data-l="Command"><code class="chip k">sudo nmap -sn 192.168.1.0/24</code><span class="n">MACs only appear when run as root on the same subnet</span></div><div class="c" data-l="More options"></div></div>
+</div>
+</div>
+<div class="foot">
+<div class="tip"><b>Old command → new command</b><div>ifconfig → ip a<br>route → ip r<br>arp → ip neigh<br>netstat → ss<br>nslookup → dig</div></div>
+<div class="tip"><b>Install the network tools</b><div><code class="chip k" style="padding:1px 6px">sudo apt install dnsutils traceroute mtr-tiny nmap tcpdump</code><br><br><code class="chip k" style="padding:1px 6px">sudo dnf install bind-utils traceroute mtr nmap tcpdump</code></div></div>
+</div>
+</div>
+</body>
+</html>
