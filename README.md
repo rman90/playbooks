@@ -18,10 +18,11 @@ A growing collection of command-line cheat sheets. Add each new tool as its own 
 | Tool | Cheat sheet |
 | --- | --- |
 | Codex | [Codex Cheatcode](cli-cheatsheets/codex-cheatcode.md) |
+| PowerShell & CMD | [Sysadmin Cheat Sheet](cli-cheatsheets/powershell-cmd-sysadmin/) (HTML, see folder README for viewing) |
 
 ### Adding A Cheat Sheet
 
-1. Create a Markdown file in `cli-cheatsheets/` with the tool name.
+1. Create a Markdown file in `cli-cheatsheets/` with the tool name, or a folder (kebab-case) with a `README.md` for richer formats like HTML.
 2. Add a row to the table above.
 3. Keep commands copyable and include a short workflow section.
 
