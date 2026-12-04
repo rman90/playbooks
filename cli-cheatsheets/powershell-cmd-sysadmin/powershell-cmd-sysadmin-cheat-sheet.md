@@ -13,23 +13,24 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
   - [6. Zip and unzip files](#6-zip-and-unzip-files)
   - [7. Redirection, piping and shortcuts](#7-redirection-piping-and-shortcuts)
   - [8. Editing the command line: undo, redo and deleting words](#8-editing-the-command-line-undo-redo-and-deleting-words)
+  - [9. Getting help and finding a command's parameters](#9-getting-help-and-finding-a-commands-parameters)
 - [Part 2: Sysadmin workflows](#part-2-sysadmin-workflows)
-  - [9. Processes (Task Manager) and uptime](#9-processes-task-manager-and-uptime)
-  - [10. CPU, memory and RAM](#10-cpu-memory-and-ram)
-  - [11. Disks, partitions and volumes](#11-disks-partitions-and-volumes)
-  - [12. Services (start, stop, restart)](#12-services-start-stop-restart)
-  - [13. Users and sessions](#13-users-and-sessions)
+  - [10. Processes (Task Manager) and uptime](#10-processes-task-manager-and-uptime)
+  - [11. CPU, memory and RAM](#11-cpu-memory-and-ram)
+  - [12. Disks, partitions and volumes](#12-disks-partitions-and-volumes)
+  - [13. Services (start, stop, restart)](#13-services-start-stop-restart)
+  - [14. Users and sessions](#14-users-and-sessions)
 - [Part 3: Network troubleshooting](#part-3-network-troubleshooting)
-  - [14. Network troubleshooting](#14-network-troubleshooting)
-  - [15. Get-NetAdapter and related sub-commands](#15-get-netadapter-and-related-sub-commands)
-  - [16. nslookup sub-commands](#16-nslookup-sub-commands)
-  - [17. Hostname from an IP or MAC address](#17-hostname-from-an-ip-or-mac-address)
+  - [15. Network troubleshooting](#15-network-troubleshooting)
+  - [16. Get-NetAdapter and related sub-commands](#16-get-netadapter-and-related-sub-commands)
+  - [17. nslookup sub-commands](#17-nslookup-sub-commands)
+  - [18. Hostname from an IP or MAC address](#18-hostname-from-an-ip-or-mac-address)
 
 ---
 
 ## Part 1: Files and text
 
-*Moving through folders, listing, viewing and searching files, zipping, and editing the command line*
+*Moving through folders, listing, viewing and searching files, zipping, editing the command line, and getting help*
 
 ### 1. Navigating directories and drives
 
@@ -132,6 +133,43 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 | Select the whole line | *not built in* | `Ctrl+A` |
 | List every editing shortcut | `doskey /?`<br><sub>history and F-key shortcuts</sub> | `Get-PSReadLineKeyHandler` |
 
+### 9. Getting help and finding a command's parameters
+
+> **Reading PowerShell syntax** — `Get-Command Get-ChildItem -Syntax` prints every parameter. [Square brackets] mean optional, a parameter without brackets is required, and &lt;angle brackets> show the kind of value it takes, such as &lt;string> or &lt;int>. `[[-Path] <string[]>]` means the whole parameter is optional and you can skip typing -Path. Some cmdlets print several lines, one per parameter set: use parameters from one line, don't mix lines. CMD uses /switches instead; add `/?` to any command to list them. `Get-Help` works offline but shows only the syntax until you run `Update-Help` once in an administrator window.
+
+**See a command's parameters**
+
+| Action | CMD | PowerShell |
+| --- | --- | --- |
+| Show a command's help | `dir /?`<br><sub>works on almost every command</sub> | `Get-Help Get-ChildItem`<br><sub>alias: help (pages the output), man</sub> |
+| List every parameter | `robocopy /? \| more`<br><sub>page through long help</sub> | `Get-Command Get-ChildItem -Syntax`<br><sub>one line per parameter set</sub> |
+| Just the parameter names | *not built in* | `(Get-Command Get-ChildItem).Parameters.Keys`<br><sub>includes common ones like -Verbose</sub> |
+| Details for every parameter | *not built in* | `Get-Help Get-ChildItem -Parameter *`<br><sub>required?, position, pipeline input</sub> |
+| Details for one parameter | *not built in* | `Get-Help Get-ChildItem -Parameter Recurse` |
+| Usage examples | *not built in* | `Get-Help Get-ChildItem -Examples`<br><sub>needs Update-Help first</sub> |
+| Full documentation in the browser | *not built in* | `Get-Help Get-ChildItem -Online`<br><sub>works for most built-in cmdlets</sub> |
+| Help for an .exe tool | `tar --help`<br><sub>most tools take /?, -? or --help</sub> | `ipconfig /?`<br><sub>the same switches work in PowerShell</sub> |
+| Help inside diskpart, netsh or nslookup | `help`<br>`help list`<br><sub>at the DISKPART> prompt; netsh and nslookup also accept ?</sub> | `help`<br><sub>same tools, same prompts</sub> |
+
+**Discover parameters as you type**
+
+| Action | CMD | PowerShell |
+| --- | --- | --- |
+| Menu of every parameter | *Tab completes file names only* | `Get-ChildItem -`<br>`Ctrl+Space`<br><sub>type the dash, then Ctrl+Space; Tab cycles through them one at a time</sub> |
+| Allowed values for a parameter | *not built in* | `Set-ExecutionPolicy -ExecutionPolicy`<br><sub>then Ctrl+Space lists the allowed values</sub> |
+| Fill in parameters in a form | *not built in* | `Show-Command Get-ChildItem`<br><sub>opens a window with a box for every parameter</sub> |
+
+**Find the right command or property**
+
+| Action | CMD | PowerShell |
+| --- | --- | --- |
+| Find a command by keyword | `help \| findstr /i "copy"`<br><sub>built-in commands only</sub> | `Get-Command *volume*`<br><sub>or Get-Command -Noun Volume</sub> |
+| Commands that have a certain parameter | *not built in* | `Get-Command -ParameterName DriveLetter` |
+| Properties you can Select or filter on | *not built in* | `Get-Volume \| Get-Member -MemberType Property`<br><sub>what the output contains, for Select-Object and Where-Object</sub> |
+| What an alias really runs | *not built in* | `Get-Alias gci`<br><sub>reverse: Get-Alias -Definition Get-ChildItem</sub> |
+| Where a command lives | `where tar` | `Get-Command tar`<br><sub>the Source column shows the full path</sub> |
+| Download the full help files | *not built in* | `Update-Help`<br><sub>run once as administrator; errors from a few modules are normal</sub> |
+
 > **Wildcards (both shells)**
 >
 > `*` matches any run of characters · `?` matches exactly one character
@@ -151,7 +189,7 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 
 *Processes, CPU and memory, disks and volumes, services (start, stop, restart), users and sessions. Run as administrator for anything that changes state.*
 
-### 9. Processes (Task Manager) and uptime
+### 10. Processes (Task Manager) and uptime
 
 > **Get-Process vs. Get-ChildItem** — easy to mix up by name alone. `Get-Process` looks at what is running in memory right now, the same list as Task Manager's Processes tab. Use it to check CPU and RAM usage or to stop a hung program. `Get-ChildItem` looks at items stored in a location: files and folders by default (like `dir`), and registry keys or certificates if you point it at a different drive. Rule of thumb: if you would find it in Task Manager, use Get-Process; if you would find it by browsing folders, use Get-ChildItem.
 
@@ -169,7 +207,7 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 | Show last boot time | `systeminfo \| find "System Boot Time"` | `(Get-CimInstance Win32_OperatingSystem).LastBootUpTime` |
 | Show uptime (how long it has been running) | `net statistics workstation \| find "since"` | `(Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime` |
 
-### 10. CPU, memory and RAM
+### 11. CPU, memory and RAM
 
 | Action | CMD | PowerShell |
 | --- | --- | --- |
@@ -182,7 +220,7 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 | Live resource graphs (GUI) | `resmon` | `resmon` |
 | Detailed performance counters (GUI) | `perfmon` | `perfmon` |
 
-### 11. Disks, partitions and volumes
+### 12. Disks, partitions and volumes
 
 > **Disk → partition → volume** — a **disk** is the physical drive (`Get-Disk`). A **partition** is a slice of that disk (`Get-Partition`). A **volume** is the formatted file system on a partition, usually with a drive letter, which is what File Explorer shows (`Get-Volume`). The Get- cmdlets work in a normal window. `diskpart` is interactive and needs an administrator window: run it, type the commands at the DISKPART> prompt, then type `exit`.
 
@@ -218,7 +256,7 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 | Set up a brand-new blank disk | `select disk 1`<br>`convert gpt`<br>`create partition primary`<br>`format fs=ntfs quick label=Data`<br>`assign`<br><sub>check the disk number first; this erases the disk</sub> | `Initialize-Disk -Number 1 -PartitionStyle GPT`<br>`New-Partition -DiskNumber 1 -UseMaximumSize -AssignDriveLetter \| Format-Volume -FileSystem NTFS -NewFileSystemLabel Data`<br><sub>check the disk number first with Get-Disk</sub> |
 | Optimize a drive (TRIM or defrag) | `defrag C: /O` | `Optimize-Volume -DriveLetter C`<br><sub>TRIM on SSDs, defrag on hard drives</sub> |
 
-### 12. Services (start, stop, restart)
+### 13. Services (start, stop, restart)
 
 | Action | CMD | PowerShell |
 | --- | --- | --- |
@@ -230,7 +268,7 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 | Change startup type | `sc config spooler start= auto`<br><sub>the space after start= is required</sub> | `Set-Service spooler -StartupType Automatic` |
 | Open Services console (GUI) | `services.msc` | `services.msc` |
 
-### 13. Users and sessions
+### 14. Users and sessions
 
 | Action | CMD | PowerShell |
 | --- | --- | --- |
@@ -255,7 +293,7 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 
 *Reachability, IP and DNS checks, open ports, stack resets, and finding a hostname from an IP or MAC address. Run as administrator for fixes and captures.*
 
-### 14. Network troubleshooting
+### 15. Network troubleshooting
 
 **Reachability**
 
@@ -307,7 +345,7 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 | Firewall profile status | `netsh advfirewall show allprofiles` | `Get-NetFirewallProfile` |
 | Packet capture | `netsh trace start capture=yes tracefile=C:\temp\cap.etl`<br>`netsh trace stop` | `netsh trace start capture=yes tracefile=C:\temp\cap.etl`<br>`netsh trace stop` |
 
-### 15. Get-NetAdapter and related sub-commands
+### 16. Get-NetAdapter and related sub-commands
 
 **Look at adapters**
 
@@ -344,7 +382,7 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 | Rename | `netsh interface set interface name="Ethernet" newname="LAN"` | `Rename-NetAdapter -Name "Ethernet" -NewName "LAN"` |
 | Open adapter settings (GUI) | `ncpa.cpl` | `ncpa.cpl` |
 
-### 16. nslookup sub-commands
+### 17. nslookup sub-commands
 
 > **Two ways to run it.** Type `nslookup` on its own to open interactive mode: you get a `>` prompt, and the sub-commands below are typed there, one per line. Or put the option on the command line, as in `nslookup -type=MX domain`. PowerShell has no interactive mode, so the right column shows the `Resolve-DnsName` option that does the same job. nslookup always asks DNS directly and ignores the hosts file, which is why it can disagree with ping.
 
@@ -391,7 +429,7 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 | Verbose answer | `nslookup -debug host` | `Resolve-DnsName host \| Format-List *` |
 | Timeout and retries | `nslookup -timeout=5 -retry=2 host` | `Resolve-DnsName host -QuickTimeout` |
 
-### 17. Hostname from an IP or MAC address
+### 18. Hostname from an IP or MAC address
 
 **IP address to hostname**
 
