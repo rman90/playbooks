@@ -10,8 +10,16 @@ Everyday Windows admin commands side by side in CMD and PowerShell.
 
 ## Sections
 
-1. Files and Text
-2. Sysadmin Workflows
-3. Network Troubleshooting
+1. **Files and Text:** navigating, listing, viewing and searching files, zip and unzip, redirection, and editing the command line (undo, redo, deleting words)
+2. **Sysadmin Workflows:** processes, CPU and memory, disks, partitions and volumes, services, users and sessions
+3. **Network Troubleshooting:** connectivity, IP config, DNS, ports, Get-NetAdapter, nslookup, hostname from an IP or MAC
 
-The HTML file is self-contained. Fonts and scripts are bundled inside it, so a downloaded copy works offline.
+## Adding commands
+
+The HTML file is plain, editable HTML. To add a command, copy an existing row (a `<div class="r">` line) in the right section and change the text:
+
+- `chip k` boxes are CMD (orange) and `chip p` boxes are PowerShell (blue).
+- `<span class="n">` adds a small note under a command.
+- `chip na` shows a greyed-out "not built in".
+
+Then update the Markdown copy so both versions match.

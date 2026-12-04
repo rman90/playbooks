@@ -10,23 +10,26 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
   - [3. Viewing file contents](#3-viewing-file-contents)
   - [4. Searching and parsing text](#4-searching-and-parsing-text)
   - [5. Opening files in a text editor](#5-opening-files-in-a-text-editor)
-  - [6. Redirection, piping and shortcuts](#6-redirection-piping-and-shortcuts)
+  - [6. Zip and unzip files](#6-zip-and-unzip-files)
+  - [7. Redirection, piping and shortcuts](#7-redirection-piping-and-shortcuts)
+  - [8. Editing the command line: undo, redo and deleting words](#8-editing-the-command-line-undo-redo-and-deleting-words)
 - [Part 2: Sysadmin workflows](#part-2-sysadmin-workflows)
-  - [7. Processes (Task Manager) and uptime](#7-processes-task-manager-and-uptime)
-  - [8. CPU, memory and RAM](#8-cpu-memory-and-ram)
-  - [9. Services (start, stop, restart)](#9-services-start-stop-restart)
-  - [10. Users and sessions](#10-users-and-sessions)
+  - [9. Processes (Task Manager) and uptime](#9-processes-task-manager-and-uptime)
+  - [10. CPU, memory and RAM](#10-cpu-memory-and-ram)
+  - [11. Disks, partitions and volumes](#11-disks-partitions-and-volumes)
+  - [12. Services (start, stop, restart)](#12-services-start-stop-restart)
+  - [13. Users and sessions](#13-users-and-sessions)
 - [Part 3: Network troubleshooting](#part-3-network-troubleshooting)
-  - [11. Network troubleshooting](#11-network-troubleshooting)
-  - [12. Get-NetAdapter and related sub-commands](#12-get-netadapter-and-related-sub-commands)
-  - [13. nslookup sub-commands](#13-nslookup-sub-commands)
-  - [14. Hostname from an IP or MAC address](#14-hostname-from-an-ip-or-mac-address)
+  - [14. Network troubleshooting](#14-network-troubleshooting)
+  - [15. Get-NetAdapter and related sub-commands](#15-get-netadapter-and-related-sub-commands)
+  - [16. nslookup sub-commands](#16-nslookup-sub-commands)
+  - [17. Hostname from an IP or MAC address](#17-hostname-from-an-ip-or-mac-address)
 
 ---
 
 ## Part 1: Files and text
 
-*Moving through folders, listing files, viewing and searching text*
+*Moving through folders, listing, viewing and searching files, zipping, and editing the command line*
 
 ### 1. Navigating directories and drives
 
@@ -82,7 +85,24 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 | Open current folder in File Explorer | `explorer .` | `explorer .` |
 | Create a new file and open it | `notepad newfile.txt`<br><sub>prompts to create it</sub> | `New-Item newfile.txt; notepad newfile.txt` |
 
-### 6. Redirection, piping and shortcuts
+### 6. Zip and unzip files
+
+> **tar is built into Windows 10 and 11** — it works the same in CMD and PowerShell and handles .zip, .tar.gz and .7z. `Expand-Archive` and `Compress-Archive` are PowerShell-only and handle .zip files only.
+
+| Action | CMD | PowerShell |
+| --- | --- | --- |
+| Unzip into a folder | `tar -xf archive.zip -C C:\dest`<br><sub>the folder must already exist (mkdir C:\dest)</sub> | `Expand-Archive archive.zip -DestinationPath C:\dest`<br><sub>creates the folder if needed</sub> |
+| Unzip into the current folder | `tar -xf archive.zip` | `Expand-Archive archive.zip -DestinationPath .` |
+| Overwrite files that already exist | `tar -xf archive.zip`<br><sub>overwrites by default</sub> | `Expand-Archive archive.zip -DestinationPath C:\dest -Force`<br><sub>without -Force it stops at the first file that exists</sub> |
+| List what is inside without extracting | `tar -tf archive.zip` | `tar -tf archive.zip`<br><sub>no Archive cmdlet for this; tar works in PowerShell too</sub> |
+| Extract just one file | `tar -xf archive.zip folder/file.txt`<br><sub>use the path exactly as tar -tf shows it</sub> | `tar -xf archive.zip folder/file.txt` |
+| Zip a folder | `tar -a -c -f backup.zip folder`<br><sub>-a picks the format from the file extension</sub> | `Compress-Archive -Path folder -DestinationPath backup.zip` |
+| Zip only what is inside a folder | `tar -a -c -f backup.zip -C folder *` | `Compress-Archive -Path folder\* -DestinationPath backup.zip` |
+| Add files to an existing zip | *not built in* | `Compress-Archive -Path new.txt -DestinationPath backup.zip -Update` |
+| Extract a .tar.gz file | `tar -xzf file.tar.gz` | `tar -xzf file.tar.gz`<br><sub>Archive cmdlets only handle .zip</sub> |
+| Extract a .7z file | `tar -xf file.7z`<br><sub>recent Windows 11; on older Windows install 7-Zip and run 7z x file.7z</sub> | `tar -xf file.7z` |
+
+### 7. Redirection, piping and shortcuts
 
 | Action | CMD | PowerShell |
 | --- | --- | --- |
@@ -92,6 +112,25 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 | Copy output to the clipboard | `dir \| clip` | `Get-ChildItem \| Set-Clipboard` |
 | Browse command history | `doskey /history`<br><sub>or the up and down arrow keys</sub> | `Get-History`<br><sub>or the up and down arrow keys</sub> |
 | Auto-complete a path | `Tab` | `Tab`<br><sub>press again to cycle matches</sub> |
+
+### 8. Editing the command line: undo, redo and deleting words
+
+> **Undo and redo only exist in PowerShell** — its prompt keeps an undo history for the line you are typing, so `Ctrl+Z` brings back a word you deleted and `Ctrl+Y` redoes it. CMD has no undo: retype the text, or press `Esc` and recall the whole command with the Up arrow. Undo only covers the line you are still typing; after you press Enter, use the Up arrow to get the command back.
+
+| Action | CMD | PowerShell |
+| --- | --- | --- |
+| Undo the last edit (bring back deleted text) | *not built in* | `Ctrl+Z`<br><sub>press again to keep undoing</sub> |
+| Redo something you undid | *not built in* | `Ctrl+Y` |
+| Undo every change to the line | `Esc`<br><sub>clears the whole line</sub> | `Esc`<br><sub>clears a new line; a line recalled from history goes back to how it was</sub> |
+| Delete the previous word | *not reliable in CMD* | `Ctrl+Backspace`<br><sub>also Ctrl+W</sub> |
+| Delete the next word | `F4`<br><sub>then press Space: deletes up to the next space</sub> | `Ctrl+Delete`<br><sub>also Alt+D</sub> |
+| Delete everything before the cursor | `Ctrl+Home` | `Ctrl+Home` |
+| Delete everything after the cursor | `Ctrl+End` | `Ctrl+End` |
+| Move one word left or right | `Ctrl+Left`<br>`Ctrl+Right` | `Ctrl+Left`<br>`Ctrl+Right` |
+| Jump to the start or end of the line | `Home`<br>`End` | `Home`<br>`End` |
+| Select a word, then cut or copy it | *select with the mouse* | `Shift+Ctrl+Left`<br><sub>then Ctrl+X to cut or Ctrl+C to copy</sub> |
+| Select the whole line | *not built in* | `Ctrl+A` |
+| List every editing shortcut | `doskey /?`<br><sub>history and F-key shortcuts</sub> | `Get-PSReadLineKeyHandler` |
 
 > **Wildcards (both shells)**
 >
@@ -110,9 +149,9 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 
 ## Part 2: Sysadmin workflows
 
-*Processes, CPU and memory, services (start, stop, restart), users and sessions. Run as administrator for anything that changes state.*
+*Processes, CPU and memory, disks and volumes, services (start, stop, restart), users and sessions. Run as administrator for anything that changes state.*
 
-### 7. Processes (Task Manager) and uptime
+### 9. Processes (Task Manager) and uptime
 
 > **Get-Process vs. Get-ChildItem** — easy to mix up by name alone. `Get-Process` looks at what is running in memory right now, the same list as Task Manager's Processes tab. Use it to check CPU and RAM usage or to stop a hung program. `Get-ChildItem` looks at items stored in a location: files and folders by default (like `dir`), and registry keys or certificates if you point it at a different drive. Rule of thumb: if you would find it in Task Manager, use Get-Process; if you would find it by browsing folders, use Get-ChildItem.
 
@@ -130,7 +169,7 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 | Show last boot time | `systeminfo \| find "System Boot Time"` | `(Get-CimInstance Win32_OperatingSystem).LastBootUpTime` |
 | Show uptime (how long it has been running) | `net statistics workstation \| find "since"` | `(Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime` |
 
-### 8. CPU, memory and RAM
+### 10. CPU, memory and RAM
 
 | Action | CMD | PowerShell |
 | --- | --- | --- |
@@ -143,7 +182,43 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 | Live resource graphs (GUI) | `resmon` | `resmon` |
 | Detailed performance counters (GUI) | `perfmon` | `perfmon` |
 
-### 9. Services (start, stop, restart)
+### 11. Disks, partitions and volumes
+
+> **Disk → partition → volume** — a **disk** is the physical drive (`Get-Disk`). A **partition** is a slice of that disk (`Get-Partition`). A **volume** is the formatted file system on a partition, usually with a drive letter, which is what File Explorer shows (`Get-Volume`). The Get- cmdlets work in a normal window. `diskpart` is interactive and needs an administrator window: run it, type the commands at the DISKPART> prompt, then type `exit`.
+
+**Look at disks, partitions and volumes**
+
+| Action | CMD | PowerShell |
+| --- | --- | --- |
+| List disks | `diskpart`<br>`list disk`<br><sub>list disk is typed at the DISKPART> prompt</sub> | `Get-Disk`<br><sub>size, GPT or MBR, and online status</sub> |
+| Disk health, and SSD or HDD | *not built in* | `Get-PhysicalDisk \| Select FriendlyName, MediaType, HealthStatus` |
+| List partitions | `select disk 0`<br>`list partition`<br><sub>at the DISKPART> prompt</sub> | `Get-Partition`<br>`Get-Partition -DiskNumber 0`<br><sub>every disk, or just disk 0</sub> |
+| List volumes and drive letters | `list volume`<br><sub>at the DISKPART> prompt</sub> | `Get-Volume`<br><sub>file system, health, size and free space</sub> |
+| Which partition is drive C: | `select volume C`<br>`detail volume`<br><sub>also shows which disk it is on</sub> | `Get-Partition -DriveLetter C` |
+| Trace a drive letter back to its disk | *not built in* | `Get-Volume -DriveLetter C \| Get-Partition \| Get-Disk` |
+| Open Disk Management (GUI) | `diskmgmt.msc` | `diskmgmt.msc` |
+
+**Free space**
+
+| Action | CMD | PowerShell |
+| --- | --- | --- |
+| Free space on one drive | `dir C:\ \| find "bytes free"` | `Get-Volume -DriveLetter C`<br><sub>see the SizeRemaining column</sub> |
+| Free and total space in GB | *not built in* | `Get-Volume -DriveLetter C \| Select DriveLetter, @{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)} }, @{n='SizeGB';e={[math]::Round($_.Size/1GB,1)} }` |
+| Free space on every drive | *run dir on each drive* | `Get-PSDrive -PSProvider FileSystem`<br><sub>Used and Free are in bytes</sub> |
+
+**Check and change (run as administrator)**
+
+| Action | CMD | PowerShell |
+| --- | --- | --- |
+| Scan a drive for errors | `chkdsk C:`<br><sub>read-only scan</sub> | `Repair-Volume -DriveLetter C -Scan` |
+| Fix file system errors | `chkdsk C: /f`<br><sub>C: is fixed at the next reboot</sub> | `Repair-Volume -DriveLetter C -SpotFix` |
+| Extend C: into free space | `select volume C`<br>`extend`<br><sub>free space must sit right after the partition</sub> | `Resize-Partition -DriveLetter C -Size (Get-PartitionSupportedSize -DriveLetter C).SizeMax` |
+| Change a drive letter | `select volume 3`<br>`assign letter=E` | `Set-Partition -DriveLetter D -NewDriveLetter E` |
+| Rename a volume | `label D: Backup` | `Set-Volume -DriveLetter D -NewFileSystemLabel "Backup"` |
+| Set up a brand-new blank disk | `select disk 1`<br>`convert gpt`<br>`create partition primary`<br>`format fs=ntfs quick label=Data`<br>`assign`<br><sub>check the disk number first; this erases the disk</sub> | `Initialize-Disk -Number 1 -PartitionStyle GPT`<br>`New-Partition -DiskNumber 1 -UseMaximumSize -AssignDriveLetter \| Format-Volume -FileSystem NTFS -NewFileSystemLabel Data`<br><sub>check the disk number first with Get-Disk</sub> |
+| Optimize a drive (TRIM or defrag) | `defrag C: /O` | `Optimize-Volume -DriveLetter C`<br><sub>TRIM on SSDs, defrag on hard drives</sub> |
+
+### 12. Services (start, stop, restart)
 
 | Action | CMD | PowerShell |
 | --- | --- | --- |
@@ -155,7 +230,7 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 | Change startup type | `sc config spooler start= auto`<br><sub>the space after start= is required</sub> | `Set-Service spooler -StartupType Automatic` |
 | Open Services console (GUI) | `services.msc` | `services.msc` |
 
-### 10. Users and sessions
+### 13. Users and sessions
 
 | Action | CMD | PowerShell |
 | --- | --- | --- |
@@ -180,7 +255,7 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 
 *Reachability, IP and DNS checks, open ports, stack resets, and finding a hostname from an IP or MAC address. Run as administrator for fixes and captures.*
 
-### 11. Network troubleshooting
+### 14. Network troubleshooting
 
 **Reachability**
 
@@ -232,7 +307,7 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 | Firewall profile status | `netsh advfirewall show allprofiles` | `Get-NetFirewallProfile` |
 | Packet capture | `netsh trace start capture=yes tracefile=C:\temp\cap.etl`<br>`netsh trace stop` | `netsh trace start capture=yes tracefile=C:\temp\cap.etl`<br>`netsh trace stop` |
 
-### 12. Get-NetAdapter and related sub-commands
+### 15. Get-NetAdapter and related sub-commands
 
 **Look at adapters**
 
@@ -269,7 +344,7 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 | Rename | `netsh interface set interface name="Ethernet" newname="LAN"` | `Rename-NetAdapter -Name "Ethernet" -NewName "LAN"` |
 | Open adapter settings (GUI) | `ncpa.cpl` | `ncpa.cpl` |
 
-### 13. nslookup sub-commands
+### 16. nslookup sub-commands
 
 > **Two ways to run it.** Type `nslookup` on its own to open interactive mode: you get a `>` prompt, and the sub-commands below are typed there, one per line. Or put the option on the command line, as in `nslookup -type=MX domain`. PowerShell has no interactive mode, so the right column shows the `Resolve-DnsName` option that does the same job. nslookup always asks DNS directly and ignores the hosts file, which is why it can disagree with ping.
 
@@ -316,7 +391,7 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 | Verbose answer | `nslookup -debug host` | `Resolve-DnsName host \| Format-List *` |
 | Timeout and retries | `nslookup -timeout=5 -retry=2 host` | `Resolve-DnsName host -QuickTimeout` |
 
-### 14. Hostname from an IP or MAC address
+### 17. Hostname from an IP or MAC address
 
 **IP address to hostname**
 
