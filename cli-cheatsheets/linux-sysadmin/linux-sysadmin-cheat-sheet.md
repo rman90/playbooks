@@ -18,7 +18,7 @@ Everyday Linux admin commands, with the common form next to the most useful opti
   - [10. Services (start, stop, restart)](#10-services-start-stop-restart)
   - [11. Users and sessions](#11-users-and-sessions)
   - [12. Logs](#12-logs)
-  - [13. Packages](#13-packages)
+  - [13. Installing, updating and removing software](#13-installing-updating-and-removing-software)
 - [Part 3: Network troubleshooting](#part-3-network-troubleshooting)
   - [14. Network troubleshooting](#14-network-troubleshooting)
   - [15. The ip command and older equivalents](#15-the-ip-command-and-older-equivalents)
@@ -142,7 +142,7 @@ Everyday Linux admin commands, with the common form next to the most useful opti
 
 ## Part 2: Sysadmin workflows
 
-*Processes, CPU, memory and disk, services, users, logs and packages. Prefix with sudo for anything that changes state.*
+*Processes, CPU, memory and disk, services, users, logs, and installing software. Prefix with sudo for anything that changes state.*
 
 ### 8. Processes and uptime
 
@@ -221,19 +221,90 @@ Everyday Linux admin commands, with the common form next to the most useful opti
 | Logins and sudo use | `sudo tail /var/log/auth.log`<br><sub>Debian/Ubuntu</sub> | `sudo tail /var/log/secure`<br><sub>RHEL/Fedora</sub> |
 | Disk space used by logs | `journalctl --disk-usage` | `sudo journalctl --vacuum-time=7d`<br><sub>keep only 7 days</sub> |
 
-### 13. Packages
+### 13. Installing, updating and removing software
+
+> **Best practices for installing software**
+> 1. **Use your distro's package manager first.** Packages from the official repositories are signed, built for your release, and get security fixes along with the rest of the system. Software built from source or copied in by hand doesn't.
+> 2. **Refresh, then check before you install.** Run `sudo apt update` first. `apt show` or `dnf info` shows the version and which repository it comes from, and a dry run lists everything that would be installed, upgraded or removed.
+> 3. **Only add repositories you trust.** Packages from a repository install as root and can replace anything on the system. Use the vendor's official repository, keep its key in /etc/apt/keyrings with signed-by (`apt-key` is deprecated), and never switch off signature checks (`--allow-unauthenticated`, `--nogpgcheck`, `gpgcheck=0`).
+> 4. **Check package files you download.** Get them from the vendor's site, compare the SHA256 hash and signature, read the install scripts, then install with `sudo apt install ./file.deb` or `sudo dnf install ./file.rpm` so dependencies are handled.
+> 5. **Never pipe a script straight into a shell.** Instead of `curl ... | sudo sh`, download the script, read it, then run it.
+> 6. **Use sudo for the package manager, not for everything.** Don't work in a root shell, and don't run `sudo pip install`: it can break tools the system relies on. Use the distro package, pipx or a virtual environment instead.
+> 7. **Keep the system patched.** Install updates regularly, turn on automatic security updates, reboot when the kernel or core libraries are updated, and remove packages you no longer use.
+> 8. **Test first and keep a way back.** Try big upgrades on a test VM or snapshot first, hold packages that must not change, and back up a server before you upgrade it.
+
+**Find and check a package first**
 
 | Action | Debian / Ubuntu (apt) | RHEL / Fedora (dnf) |
 | --- | --- | --- |
-| Refresh the package list | `sudo apt update` | `sudo dnf check-update`<br><sub>dnf also refreshes automatically</sub> |
-| Upgrade everything | `sudo apt upgrade` | `sudo dnf upgrade` |
-| Install a package | `sudo apt install nginx` | `sudo dnf install nginx` |
-| Remove a package | `sudo apt remove nginx` | `sudo dnf remove nginx` |
+| Refresh the package list | `sudo apt update`<br><sub>do this before installing or upgrading</sub> | `sudo dnf check-update`<br><sub>dnf also refreshes on its own</sub> |
 | Search for a package | `apt search nginx` | `dnf search nginx` |
-| Is it installed? | `dpkg -l nginx` | `rpm -q nginx` |
-| Which package owns this file | `dpkg -S /usr/sbin/nginx` | `rpm -qf /usr/sbin/nginx` |
+| Version, size and description | `apt show nginx` | `dnf info nginx` |
+| Available versions and their repository | `apt policy nginx`<br><sub>apt list -a nginx lists every version</sub> | `dnf list --showduplicates nginx` |
+| Dry run: see everything that would change | `apt install -s nginx`<br><sub>simulation only; nothing is installed</sub> | `sudo dnf install --assumeno nginx`<br><sub>shows the plan, then answers no</sub> |
+
+**Install, update and remove**
+
+| Action | Debian / Ubuntu (apt) | RHEL / Fedora (dnf) |
+| --- | --- | --- |
+| Install a package | `sudo apt install nginx` | `sudo dnf install nginx` |
+| Install a specific version | `sudo apt install nginx=1.24.0-2ubuntu7`<br><sub>pick a version from apt list -a nginx</sub> | `sudo dnf install nginx-1.20.1`<br><sub>pick a version from dnf list --showduplicates nginx</sub> |
+| Unattended install for scripts | `sudo DEBIAN_FRONTEND=noninteractive apt-get install -y nginx`<br><sub>apt-get is the stable choice in scripts; -y answers yes</sub> | `sudo dnf install -y nginx`<br><sub>-y answers yes to every prompt</sub> |
+| Upgrade everything | `sudo apt update`<br>`sudo apt upgrade`<br><sub>full-upgrade also removes packages when it has to</sub> | `sudo dnf upgrade` |
+| Upgrade one package | `sudo apt install --only-upgrade nginx` | `sudo dnf upgrade nginx` |
+| Turn on automatic security updates | `sudo apt install unattended-upgrades`<br>`sudo dpkg-reconfigure -plow unattended-upgrades`<br><sub>already on by default on Ubuntu</sub> | `sudo dnf install dnf-automatic`<br>`sudo systemctl enable --now dnf-automatic.timer`<br><sub>set apply_updates = yes in /etc/dnf/automatic.conf; Fedora 41+: dnf5-plugin-automatic and dnf5-automatic.timer</sub> |
+| Hold a package at its current version | `sudo apt-mark hold nginx`<br><sub>undo with apt-mark unhold; list with apt-mark showhold</sub> | `sudo dnf versionlock add nginx`<br><sub>RHEL 9: install python3-dnf-plugin-versionlock first; undo with versionlock delete</sub> |
+| Remove a package | `sudo apt remove nginx` | `sudo dnf remove nginx` |
+| Remove it and its config files | `sudo apt purge nginx`<br><sub>remove leaves the config files in /etc</sub> | *dnf remove saves changed config files as .rpmsave* |
 | Remove unused dependencies | `sudo apt autoremove` | `sudo dnf autoremove` |
+| Undo an install or upgrade | *no undo; see /var/log/apt/history.log* | `dnf history list`<br>`sudo dnf history undo 42`<br><sub>42 is the transaction ID from dnf history list</sub> |
 | Is a reboot needed? | `ls /var/run/reboot-required`<br><sub>the file exists if a reboot is needed</sub> | `sudo dnf needs-restarting -r`<br><sub>dnf-utils package</sub> |
+
+**What's installed**
+
+| Action | Debian / Ubuntu (apt) | RHEL / Fedora (dnf) |
+| --- | --- | --- |
+| Is it installed? | `dpkg -l nginx` | `rpm -q nginx` |
+| List installed packages | `apt list --installed` | `dnf list --installed` |
+| Files a package installed | `dpkg -L nginx` | `rpm -ql nginx` |
+| Which package owns this file | `dpkg -S /usr/sbin/nginx` | `rpm -qf /usr/sbin/nginx` |
+| Which package provides a missing command | `apt-file search /usr/bin/dig`<br><sub>apt-file package; run sudo apt-file update first</sub> | `dnf provides /usr/bin/dig` |
+| Check installed files haven't been changed | `dpkg -V nginx`<br><sub>no output means nothing has changed</sub> | `rpm -V nginx`<br><sub>no output means nothing has changed</sub> |
+
+**Package files you downloaded**
+
+| Action | Debian / Ubuntu (apt) | RHEL / Fedora (dnf) |
+| --- | --- | --- |
+| Check the file's hash | `sha256sum package.deb`<br><sub>compare with the hash on the vendor's site</sub> | `sha256sum package.rpm`<br><sub>sha256sum -c SHA256SUMS checks a whole checksum file</sub> |
+| Check the signature | `gpg --verify SHA256SUMS.gpg SHA256SUMS`<br><sub>for vendors that sign their checksum file; import their key first</sub> | `rpm -K package.rpm`<br><sub>import the vendor's key first: sudo rpm --import KEY-URL</sub> |
+| See the package details and files | `dpkg -I package.deb`<br>`dpkg -c package.deb` | `rpm -qip package.rpm`<br>`rpm -qlp package.rpm` |
+| Read the scripts it runs as root | `dpkg-deb -e package.deb ./control`<br><sub>extracts preinst and postinst so you can read them</sub> | `rpm -qp --scripts package.rpm` |
+| Install it with its dependencies | `sudo apt install ./package.deb`<br><sub>the ./ matters; dpkg -i skips dependencies</sub> | `sudo dnf install ./package.rpm` |
+
+**Repositories (only add ones you trust)**
+
+| Action | Debian / Ubuntu (apt) | RHEL / Fedora (dnf) |
+| --- | --- | --- |
+| List enabled repositories | `apt policy`<br><sub>every repository and its priority</sub> | `dnf repolist` |
+| Add a vendor's repository | `curl -fsSL https://vendor.example/key.gpg \| sudo gpg --dearmor -o /etc/apt/keyrings/vendor.gpg`<br>`echo "deb [signed-by=/etc/apt/keyrings/vendor.gpg] https://vendor.example/apt stable main" \| sudo tee /etc/apt/sources.list.d/vendor.list`<br>`sudo apt update`<br><sub>copy the exact lines from the vendor's docs; signed-by ties the key to this one repository</sub> | `sudo rpm --import https://vendor.example/key.asc`<br>`sudo dnf config-manager --add-repo https://vendor.example/vendor.repo`<br><sub>Fedora 41+: dnf config-manager addrepo --from-repofile=URL</sub> |
+| Community repositories | `sudo add-apt-repository ppa:owner/name`<br><sub>Ubuntu PPAs are run by third parties: check who maintains one first</sub> | `sudo dnf copr enable owner/project`<br><sub>Fedora Copr is third-party too: same caution</sub> |
+| Extra packages for RHEL (EPEL) | *not needed* | `sudo dnf install epel-release`<br><sub>Rocky and AlmaLinux; on RHEL follow the EPEL docs</sub> |
+
+**Other ways to install (Snap, Flatpak, scripts, source)**
+
+| Action | Debian / Ubuntu (apt) | RHEL / Fedora (dnf) |
+| --- | --- | --- |
+| Install a Snap app | `sudo snap install vlc`<br><sub>built into Ubuntu</sub> | `sudo dnf install snapd`<br>`sudo snap install vlc`<br><sub>install snapd first; RHEL needs EPEL for it</sub> |
+| Install a Flatpak app | `sudo apt install flatpak`<br>`flatpak install flathub org.videolan.VLC`<br><sub>add the Flathub repository first (flathub.org/setup)</sub> | `flatpak install flathub org.videolan.VLC`<br><sub>built into Fedora; on RHEL install flatpak first</sub> |
+| Update Snap and Flatpak apps | `sudo snap refresh`<br>`flatpak update`<br><sub>snaps also update themselves in the background</sub> | `sudo snap refresh`<br>`flatpak update` |
+| Run a vendor's install script | `curl -fsSLO https://vendor.example/install.sh`<br>`less install.sh`<br>`sudo sh install.sh`<br><sub>download, read, then run: never curl ... \| sudo sh</sub> | `curl -fsSLO https://vendor.example/install.sh`<br>`less install.sh`<br>`sudo sh install.sh`<br><sub>download, read, then run: never curl ... \| sudo sh</sub> |
+| Python tools, without sudo pip | `sudo apt install pipx`<br>`pipx install httpie`<br><sub>each tool gets its own environment</sub> | `sudo dnf install pipx`<br>`pipx install httpie`<br><sub>each tool gets its own environment</sub> |
+| Build from source (last resort) | `./configure && make`<br>`sudo make install`<br><sub>installs into /usr/local; the package manager can't update or remove it</sub> | `./configure && make`<br>`sudo make install`<br><sub>installs into /usr/local; the package manager can't update or remove it</sub> |
+
+> **Official documentation**
+> - Debian and Ubuntu: [Ubuntu package management](https://documentation.ubuntu.com/server/how-to/software/package-management/), [Ubuntu automatic updates](https://documentation.ubuntu.com/server/how-to/software/automatic-updates/), [Debian package management](https://www.debian.org/doc/manuals/debian-reference/ch02.en.html), [apt](https://manpages.debian.org/stable/apt/apt.8.en.html), [apt-mark](https://manpages.debian.org/stable/apt/apt-mark.8.en.html), [dpkg](https://manpages.debian.org/stable/dpkg/dpkg.1.en.html), [adding third-party repositories safely](https://wiki.debian.org/DebianRepository/UseThirdParty)
+> - RHEL and Fedora: [managing software with DNF (RHEL 9)](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/managing_software_with_the_dnf_tool/index), [DNF command reference](https://dnf.readthedocs.io/en/latest/command_ref.html), [DNF5 (Fedora 41+)](https://dnf5.readthedocs.io/en/latest/), [DNF Automatic](https://dnf.readthedocs.io/en/latest/automatic.html), [Fedora DNF guide](https://docs.fedoraproject.org/en-US/quick-docs/dnf/), [EPEL](https://docs.fedoraproject.org/en-US/epel/), [RPM](https://rpm.org/documentation.html)
+> - Other formats: [Snap](https://snapcraft.io/docs), [Flatpak](https://docs.flatpak.org/en/latest/using-flatpak.html), [Flathub setup](https://flathub.org/setup), [pipx](https://pipx.pypa.io/stable/), [why pip install is blocked system-wide](https://packaging.python.org/en/latest/specifications/externally-managed-environments/)
 
 > **Signals for kill**
 >

@@ -11,7 +11,7 @@ Everyday Linux admin commands in the same format as the [PowerShell and CMD chea
 ## Sections
 
 1. Files and Text: navigating, listing and finding, viewing, searching, editing, permissions, redirection
-2. Sysadmin Workflows: processes, CPU, memory and disk, systemd services, users, logs, packages (apt and dnf)
+2. Sysadmin Workflows: processes, CPU, memory and disk, systemd services, users, logs, and installing software (apt and dnf, package files, repositories, Snap, Flatpak), with best practices and links to the official documentation
 3. Network Troubleshooting: connectivity, IP config, DNS, ports, `ip` vs. net-tools, `dig`, hostname from an IP or MAC
 
 Commands target modern systemd distributions (Ubuntu, Debian, RHEL, Fedora). Where they differ, both forms are shown.
