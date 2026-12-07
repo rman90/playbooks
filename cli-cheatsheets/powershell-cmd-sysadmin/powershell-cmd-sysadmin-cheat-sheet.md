@@ -20,11 +20,12 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
   - [12. Disks, partitions and volumes](#12-disks-partitions-and-volumes)
   - [13. Services (start, stop, restart)](#13-services-start-stop-restart)
   - [14. Users and sessions](#14-users-and-sessions)
+  - [15. Installing, updating and removing software](#15-installing-updating-and-removing-software)
 - [Part 3: Network troubleshooting](#part-3-network-troubleshooting)
-  - [15. Network troubleshooting](#15-network-troubleshooting)
-  - [16. Get-NetAdapter and related sub-commands](#16-get-netadapter-and-related-sub-commands)
-  - [17. nslookup sub-commands](#17-nslookup-sub-commands)
-  - [18. Hostname from an IP or MAC address](#18-hostname-from-an-ip-or-mac-address)
+  - [16. Network troubleshooting](#16-network-troubleshooting)
+  - [17. Get-NetAdapter and related sub-commands](#17-get-netadapter-and-related-sub-commands)
+  - [18. nslookup sub-commands](#18-nslookup-sub-commands)
+  - [19. Hostname from an IP or MAC address](#19-hostname-from-an-ip-or-mac-address)
 
 ---
 
@@ -170,6 +171,11 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 | Where a command lives | `where tar` | `Get-Command tar`<br><sub>the Source column shows the full path</sub> |
 | Download the full help files | *not built in* | `Update-Help`<br><sub>run once as administrator; errors from a few modules are normal</sub> |
 
+> **Official documentation** (Microsoft Learn)
+> - CMD: [Windows commands A–Z reference](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands)
+> - PowerShell: [cmdlet reference for 5.1](https://learn.microsoft.com/en-us/powershell/module/?view=powershell-5.1), [Get-Help](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-help?view=powershell-5.1), [reading syntax diagrams (about_Command_Syntax)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_command_syntax?view=powershell-5.1)
+> - Command-line editing: [PSReadLine key bindings (about_PSReadLine)](https://learn.microsoft.com/en-us/powershell/module/psreadline/about/about_psreadline?view=powershell-5.1)
+
 > **Wildcards (both shells)**
 >
 > `*` matches any run of characters · `?` matches exactly one character
@@ -187,7 +193,7 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 
 ## Part 2: Sysadmin workflows
 
-*Processes, CPU and memory, disks and volumes, services (start, stop, restart), users and sessions. Run as administrator for anything that changes state.*
+*Processes, CPU and memory, disks and volumes, services (start, stop, restart), users and sessions, and installing software. Run as administrator for anything that changes state.*
 
 ### 10. Processes (Task Manager) and uptime
 
@@ -281,6 +287,83 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 | List local Administrators group | `net localgroup administrators` | `Get-LocalGroupMember Administrators` |
 | Add a user to a local group | `net localgroup administrators ross /add` | `Add-LocalGroupMember -Group Administrators -Member ross` |
 
+### 15. Installing, updating and removing software
+
+> **Best practices for installing software**
+> 1. **Use winget first.** It downloads from the link in a reviewed manifest, checks the file's SHA256 hash before running it, and can update and remove the app later the same way. It works the same in CMD and PowerShell.
+> 2. **Check before you install, and install by ID.** `winget show --id 7zip.7zip -e` shows the publisher, download link and hash: make sure they belong to the real vendor. Search results can include lookalike names, so install with `--id` and `-e` (exact match).
+> 3. **Downloading it yourself?** Use the vendor's own website, never a mirror site or an ad. Before you run the file, compare its hash with the one the vendor publishes and check that the digital signature names the vendor.
+> 4. **Use the least privilege.** Per-user installs (`--scope user`, `-Scope CurrentUser`) don't need admin. Run as administrator only when the installer needs it.
+> 5. **Script installs silently, keep a log and check the exit code.** 0 = success, 3010 = success but a restart is needed, 1603 = failed (read the log), 1618 = another install is already running.
+> 6. **Test first.** Try unfamiliar software in Windows Sandbox or a VM before it goes on a real PC, and make sure a server is backed up before you install on it.
+> 7. **Keep software updated and remove what you don't use.** Run `winget upgrade` regularly: out-of-date apps are a common way attackers get in.
+> 8. **Follow company policy.** On a managed work PC, IT may deploy software for you (for example through Intune or Company Portal). Use that, and never turn off antivirus or other security tools to make an install work.
+> 9. **Read scripts before you run them.** Don't paste one-liners like `irm https://example.com/install.ps1 | iex` from a website: save the script, read it, then run it.
+
+**Find and check an app first (winget)**
+
+| Action | CMD | PowerShell |
+| --- | --- | --- |
+| Search for an app | `winget search 7zip`<br><sub>the first run asks you to accept the source terms: type Y</sub> | `winget search 7zip`<br><sub>the first run asks you to accept the source terms: type Y</sub> |
+| Check the publisher, download link and hash | `winget show --id 7zip.7zip -e`<br><sub>Publisher and Installer Url should belong to the real vendor</sub> | `winget show --id 7zip.7zip -e`<br><sub>Publisher and Installer Url should belong to the real vendor</sub> |
+| List installed software | `winget list`<br><sub>add a name to filter: winget list 7zip</sub> | `Get-Package -ProviderName Programs`<br><sub>Windows PowerShell 5.1 only; winget list works too</sub> |
+| Where winget downloads from | `winget source list`<br><sub>winget = community repository, msstore = Microsoft Store</sub> | `winget source list`<br><sub>winget = community repository, msstore = Microsoft Store</sub> |
+
+**Install, update and remove (winget)**
+
+| Action | CMD | PowerShell |
+| --- | --- | --- |
+| Install an app | `winget install --id 7zip.7zip -e`<br><sub>-e (exact) stops a lookalike name being picked</sub> | `winget install --id 7zip.7zip -e`<br><sub>-e (exact) stops a lookalike name being picked</sub> |
+| Install for your account only (no admin) | `winget install --id Microsoft.VisualStudioCode -e --scope user`<br><sub>only for apps that offer a per-user installer</sub> | `winget install --id Microsoft.VisualStudioCode -e --scope user`<br><sub>only for apps that offer a per-user installer</sub> |
+| Install a specific version | `winget install --id 7zip.7zip -e --version 26.05`<br><sub>list versions: winget show --id 7zip.7zip --versions</sub> | `winget install --id 7zip.7zip -e --version 26.05`<br><sub>list versions: winget show --id 7zip.7zip --versions</sub> |
+| Unattended install for scripts | `winget install --id 7zip.7zip -e --silent --accept-package-agreements --accept-source-agreements`<br><sub>the accept flags agree to the licence for you, so read it first</sub> | `winget install --id 7zip.7zip -e --silent --accept-package-agreements --accept-source-agreements`<br><sub>the accept flags agree to the licence for you, so read it first</sub> |
+| See which apps have updates | `winget upgrade` | `winget upgrade` |
+| Update one app, or everything | `winget upgrade --id 7zip.7zip -e`<br>`winget upgrade --all`<br><sub>check the list from winget upgrade before using --all</sub> | `winget upgrade --id 7zip.7zip -e`<br>`winget upgrade --all`<br><sub>check the list from winget upgrade before using --all</sub> |
+| Stop an app being updated | `winget pin add --id 7zip.7zip`<br><sub>undo with winget pin remove --id 7zip.7zip</sub> | `winget pin add --id 7zip.7zip`<br><sub>undo with winget pin remove --id 7zip.7zip</sub> |
+| Uninstall an app | `winget uninstall --id 7zip.7zip -e`<br><sub>works for most apps, even ones not installed with winget</sub> | `winget uninstall --id 7zip.7zip -e`<br><sub>works for most apps, even ones not installed with winget</sub> |
+| Move your apps to a new PC | `winget export -o apps.json`<br>`winget import -i apps.json`<br><sub>export on the old PC, import on the new one</sub> | `winget export -o apps.json`<br>`winget import -i apps.json`<br><sub>export on the old PC, import on the new one</sub> |
+
+**Installers you downloaded (.msi and .exe)**
+
+| Action | CMD | PowerShell |
+| --- | --- | --- |
+| Check the file's hash | `certutil -hashfile setup.msi SHA256`<br><sub>compare with the hash on the vendor's download page</sub> | `Get-FileHash setup.msi`<br><sub>SHA256 by default</sub> |
+| Check the digital signature | *right-click > Properties > Digital Signatures* | `Get-AuthenticodeSignature setup.msi`<br><sub>Status should be Valid and SignerCertificate should name the vendor</sub> |
+| Remove the downloaded-from-the-internet mark | *right-click > Properties > Unblock* | `Unblock-File setup.msi`<br><sub>only after the hash and signature check out</sub> |
+| Install an .msi silently with a log | `start /wait msiexec /i setup.msi /qn /norestart /l*v install.log`<br><sub>/qn hides the installer; start /wait waits for it to finish</sub> | `$p = Start-Process msiexec.exe -ArgumentList '/i setup.msi /qn /norestart /l*v install.log' -Wait -PassThru`<br><sub>-Wait waits for it to finish</sub> |
+| Check whether it worked | `echo %errorlevel%`<br><sub>0 = OK, 3010 = OK but restart needed, 1603 = failed</sub> | `$p.ExitCode`<br><sub>same codes; read install.log if it failed</sub> |
+| Uninstall an .msi silently | `msiexec /x setup.msi /qn /norestart`<br><sub>or put the product code in place of the file: msiexec /x {GUID}</sub> | `msiexec /x setup.msi /qn /norestart`<br><sub>or put the product code in place of the file: msiexec /x {GUID}</sub> |
+| Silent install for an .exe installer | `setup.exe /?`<br><sub>switches vary (/S, /silent, /quiet): check the vendor's docs</sub> | `Start-Process .\setup.exe -ArgumentList '/S' -Wait`<br><sub>use the switch the vendor documents</sub> |
+| Run an installer as administrator | *open CMD with Run as administrator first* | `Start-Process .\setup.exe -Verb RunAs`<br><sub>shows the UAC prompt</sub> |
+
+**PowerShell modules**
+
+| Action | CMD | PowerShell |
+| --- | --- | --- |
+| Find a module and check who publishes it | *not built in* | `Find-Module ExchangeOnlineManagement \| Select Name, Version, Author`<br><sub>searches the PowerShell Gallery</sub> |
+| Download it to read the code first | *not built in* | `Save-Module ExchangeOnlineManagement -Path C:\Temp\review`<br><sub>nothing is installed; the folder must exist</sub> |
+| Install for your account only | *not built in* | `Install-Module ExchangeOnlineManagement -Scope CurrentUser`<br><sub>no admin needed; say Y to the untrusted-repository prompt only for modules you have checked</sub> |
+| List installed modules | *not built in* | `Get-InstalledModule`<br><sub>only modules installed with Install-Module</sub> |
+| Update a module | *not built in* | `Update-Module ExchangeOnlineManagement` |
+| Remove a module | *not built in* | `Uninstall-Module ExchangeOnlineManagement` |
+
+**Windows features and RSAT (run as administrator)**
+
+| Action | CMD | PowerShell |
+| --- | --- | --- |
+| List optional features | `dism /online /get-features /format:table` | `Get-WindowsOptionalFeature -Online \| Select FeatureName, State` |
+| Turn on Windows Sandbox (to test software) | `dism /online /enable-feature /featurename:Containers-DisposableClientVM /all`<br><sub>Pro or Enterprise; restart afterwards</sub> | `Enable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM -All` |
+| Turn a feature off | `dism /online /disable-feature /featurename:Containers-DisposableClientVM` | `Disable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM` |
+| List RSAT and other optional tools | `dism /online /get-capabilities \| findstr Rsat`<br><sub>these download from Windows Update</sub> | `Get-WindowsCapability -Online -Name Rsat* \| Select Name, State` |
+| Add Active Directory tools (RSAT) | `dism /online /add-capability /capabilityname:Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0` | `Add-WindowsCapability -Online -Name Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0`<br><sub>work PCs may need IT to allow Windows Update downloads</sub> |
+
+> **Official documentation** (Microsoft Learn)
+> - winget: [overview](https://learn.microsoft.com/en-us/windows/package-manager/winget/), [install](https://learn.microsoft.com/en-us/windows/package-manager/winget/install), [show](https://learn.microsoft.com/en-us/windows/package-manager/winget/show), [upgrade](https://learn.microsoft.com/en-us/windows/package-manager/winget/upgrade), [pin](https://learn.microsoft.com/en-us/windows/package-manager/winget/pinning), [export](https://learn.microsoft.com/en-us/windows/package-manager/winget/export), [import](https://learn.microsoft.com/en-us/windows/package-manager/winget/import)
+> - .msi and .exe installers: [msiexec switches](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/msiexec), [MSI exit codes](https://learn.microsoft.com/en-us/windows/win32/msi/error-codes), [Start-Process](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/start-process?view=powershell-5.1)
+> - Checking downloads: [Get-FileHash](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash?view=powershell-5.1), [certutil](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/certutil), [Get-AuthenticodeSignature](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature?view=powershell-5.1), [Unblock-File](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/unblock-file?view=powershell-5.1)
+> - PowerShell modules: [PowerShell Gallery](https://learn.microsoft.com/en-us/powershell/gallery/overview), [Install-Module](https://learn.microsoft.com/en-us/powershell/module/powershellget/install-module?view=powershellget-2.x), [Save-Module](https://learn.microsoft.com/en-us/powershell/module/powershellget/save-module?view=powershellget-2.x)
+> - Windows features: [turn features on or off with DISM](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/enable-or-disable-windows-features-using-dism), [DISM capabilities](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/dism-capabilities-package-servicing-command-line-options), [Enable-WindowsOptionalFeature](https://learn.microsoft.com/en-us/powershell/module/dism/enable-windowsoptionalfeature), [Add-WindowsCapability](https://learn.microsoft.com/en-us/powershell/module/dism/add-windowscapability), [RSAT](https://learn.microsoft.com/en-us/troubleshoot/windows-server/system-management-components/remote-server-administration-tools), [install Windows Sandbox](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-install)
+
 > **Handy PowerShell aliases**
 >
 > gps → Get-Process  
@@ -293,7 +376,7 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 
 *Reachability, IP and DNS checks, open ports, stack resets, and finding a hostname from an IP or MAC address. Run as administrator for fixes and captures.*
 
-### 15. Network troubleshooting
+### 16. Network troubleshooting
 
 **Reachability**
 
@@ -345,7 +428,7 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 | Firewall profile status | `netsh advfirewall show allprofiles` | `Get-NetFirewallProfile` |
 | Packet capture | `netsh trace start capture=yes tracefile=C:\temp\cap.etl`<br>`netsh trace stop` | `netsh trace start capture=yes tracefile=C:\temp\cap.etl`<br>`netsh trace stop` |
 
-### 16. Get-NetAdapter and related sub-commands
+### 17. Get-NetAdapter and related sub-commands
 
 **Look at adapters**
 
@@ -382,7 +465,7 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 | Rename | `netsh interface set interface name="Ethernet" newname="LAN"` | `Rename-NetAdapter -Name "Ethernet" -NewName "LAN"` |
 | Open adapter settings (GUI) | `ncpa.cpl` | `ncpa.cpl` |
 
-### 17. nslookup sub-commands
+### 18. nslookup sub-commands
 
 > **Two ways to run it.** Type `nslookup` on its own to open interactive mode: you get a `>` prompt, and the sub-commands below are typed there, one per line. Or put the option on the command line, as in `nslookup -type=MX domain`. PowerShell has no interactive mode, so the right column shows the `Resolve-DnsName` option that does the same job. nslookup always asks DNS directly and ignores the hosts file, which is why it can disagree with ping.
 
@@ -429,7 +512,7 @@ Everyday Windows admin commands side by side in **CMD** and **PowerShell**. **[V
 | Verbose answer | `nslookup -debug host` | `Resolve-DnsName host \| Format-List *` |
 | Timeout and retries | `nslookup -timeout=5 -retry=2 host` | `Resolve-DnsName host -QuickTimeout` |
 
-### 18. Hostname from an IP or MAC address
+### 19. Hostname from an IP or MAC address
 
 **IP address to hostname**
 

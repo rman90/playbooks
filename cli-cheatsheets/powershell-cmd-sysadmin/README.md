@@ -11,7 +11,7 @@ Everyday Windows admin commands side by side in CMD and PowerShell.
 ## Sections
 
 1. **Files and Text:** navigating, listing, viewing and searching files, zip and unzip, redirection, editing the command line (undo, redo, deleting words), and getting help and finding a command's parameters
-2. **Sysadmin Workflows:** processes, CPU and memory, disks, partitions and volumes, services, users and sessions
+2. **Sysadmin Workflows:** processes, CPU and memory, disks, partitions and volumes, services, users and sessions, and installing software (winget, .msi and .exe installers, PowerShell modules, Windows features), with best practices and links to the official documentation
 3. **Network Troubleshooting:** connectivity, IP config, DNS, ports, Get-NetAdapter, nslookup, hostname from an IP or MAC
 
 ## Adding commands
