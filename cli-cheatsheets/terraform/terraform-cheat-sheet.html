@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terraform Cheat Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:oklch(0.16 0.018 260);--panel:oklch(0.20 0.018 260);--head:oklch(0.24 0.02 260);--line:oklch(0.30 0.02 260);--rowline:oklch(0.26 0.02 260);--ink:oklch(0.93 0.01 260);--ink2:oklch(0.80 0.012 260);--mute:oklch(0.68 0.015 260);--cmd:oklch(0.75 0.15 70);--ps:oklch(0.75 0.15 250)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+a{color:var(--ps)}a:hover{color:oklch(0.85 0.12 250)}
+h1,h2{margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:40px 24px 64px;display:flex;flex-direction:column;gap:36px}
+.sec{display:flex;flex-direction:column;gap:10px}
+.sh{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:oklch(0.97 0.005 260)}
+.tbl{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.th,.r{display:grid;grid-template-columns:230px minmax(0,1fr) minmax(0,1fr);gap:12px;padding:10px 16px;align-items:center}
+.th{background:var(--head);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.g{padding:8px 16px;background:var(--head);border-top:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.r+.r{border-top:1px solid var(--rowline)}
+.a{font-size:12.5px;line-height:1.45;color:var(--ink2)}
+.c{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
+.chip{display:inline-block;padding:5px 9px;border-radius:5px;font-family:inherit;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.k{background:oklch(0.23 0.03 70);border:1px solid oklch(0.34 0.05 70);color:oklch(0.88 0.06 70)}
+.p{background:oklch(0.22 0.03 250);border:1px solid oklch(0.33 0.06 250);color:oklch(0.86 0.06 250)}
+.na{background:transparent;border:1px dashed var(--line);color:var(--mute);font-style:italic}
+.n{font-size:11.5px;line-height:1.4;color:var(--mute)}
+.tip{display:flex;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:12.5px;line-height:1.75;color:var(--ink2)}
+.tip b{color:oklch(0.93 0.01 260)}
+.tip ol,.tip ul{margin:6px 0 0;padding-left:20px}
+.foot{display:flex;gap:16px;flex-wrap:wrap}
+.foot>.tip{flex:1 1 320px;flex-direction:column;gap:6px}
+@media (max-width:760px){.th{display:none}.r{grid-template-columns:minmax(0,1fr);gap:8px}.c::before{content:attr(data-l);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}}
+
+.g{padding:8px 16px;background:var(--head);border-top:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.tip ol,.tip ul{margin:6px 0 0;padding-left:20px}
+.wrap+.wrap{border-top:1px solid var(--line)}
+.wrap>*{min-width:0;max-width:100%}
+.chip{overflow-wrap:anywhere}
+.c:empty{display:none}
+@media (min-width:761px){.c:empty{display:flex}}
+</style>
+</head>
+<body>
+<div class="wrap" id="part-1">
+<div style="display:flex;flex-direction:column;gap:10px;padding-bottom:24px;border-bottom:1px solid oklch(0.30 0.02 260)">
+<div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:oklch(0.68 0.015 260)">Part 1 of 3</div>
+<h1 style="font-size:28px;font-weight:800;letter-spacing:-0.3px;color:oklch(0.97 0.005 260)">Terraform Cheat Sheet</h1>
+<div style="font-size:14px;color:oklch(0.72 0.015 260)">Core workflow: install, init, format and validate, plan, apply, destroy</div>
+<div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:4px;font-size:12px">
+<div style="display:flex;align-items:center;gap:7px;color:oklch(0.82 0.06 70)"><span style="width:10px;height:10px;border-radius:3px;background:oklch(0.75 0.15 70);display:inline-block"></span>Command (the everyday form)</div>
+<div style="display:flex;align-items:center;gap:7px;color:oklch(0.82 0.06 250)"><span style="width:10px;height:10px;border-radius:3px;background:oklch(0.75 0.15 250);display:inline-block"></span>More options and variations</div>
+</div>
+<div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;margin-top:4px"><a href="#part-1">Part 1 · Core workflow</a><a href="#part-2">Part 2 · State and environments</a><a href="#part-3">Part 3 · Writing configuration</a></div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>1. Install and get started</h2>
+<div class="tip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ps)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:4px"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="11" x2="12" y2="16.5"></line><line x1="12" y1="7.5" x2="12" y2="7.51"></line></svg><div><b>The core loop</b> — write your <b>.tf</b> files, then:<ol><li><code class="chip k" style="padding:1px 6px">terraform init</code> once per folder, and again after adding a provider, module or backend</li><li><code class="chip k" style="padding:1px 6px">terraform fmt</code> and <code class="chip k" style="padding:1px 6px">terraform validate</code> to tidy and check the code</li><li><code class="chip k" style="padding:1px 6px">terraform plan -out=tfplan</code> to preview the changes</li><li><code class="chip k" style="padding:1px 6px">terraform apply tfplan</code> to make exactly those changes</li></ol>Terraform keeps a <b>state</b> file that records what it manages, and compares it with your code and the real infrastructure to work out each plan. OpenTofu, the open-source fork, accepts the same core commands with <code class="chip k" style="padding:1px 6px">tofu</code> in place of <code class="chip k" style="padding:1px 6px">terraform</code>.</div></div>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Command</div><div>More options</div></div>
+<div class="r"><div class="a">Install on Windows</div><div class="c" data-l="Command"><code class="chip k">winget install --id Hashicorp.Terraform -e</code><span class="n">open a new terminal afterwards so terraform is on the PATH</span></div><div class="c" data-l="More options"><code class="chip p">winget upgrade --id Hashicorp.Terraform -e</code><span class="n">update it later</span></div></div>
+<div class="r"><div class="a">Install on Linux</div><div class="c" data-l="Command"><code class="chip k">sudo apt install terraform</code><span class="n">Ubuntu/Debian, after adding HashiCorp&#x27;s apt repository (see the install docs)</span></div><div class="c" data-l="More options"><code class="chip p">sudo dnf install terraform</code><span class="n">RHEL/Fedora, after adding HashiCorp&#x27;s repository</span></div></div>
+<div class="r"><div class="a">Check the version</div><div class="c" data-l="Command"><code class="chip k">terraform version</code><span class="n">inside a project it also lists provider versions</span></div><div class="c" data-l="More options"><code class="chip p">terraform version -json</code></div></div>
+<div class="r"><div class="a">Help for any command</div><div class="c" data-l="Command"><code class="chip k">terraform -help</code></div><div class="c" data-l="More options"><code class="chip p">terraform plan -help</code><span class="n">every option for one command</span></div></div>
+<div class="r"><div class="a">Run against another folder</div><div class="c" data-l="Command"><code class="chip k">terraform -chdir=envs/prod plan</code><span class="n">-chdir goes before the command</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Tab completion</div><div class="c" data-l="Command"><code class="chip k">terraform -install-autocomplete</code><span class="n">bash and zsh only; restart the shell afterwards</span></div><div class="c" data-l="More options"><code class="chip p">terraform -uninstall-autocomplete</code></div></div>
+<div class="r"><div class="a">Sign in to HCP Terraform</div><div class="c" data-l="Command"><code class="chip k">terraform login</code><span class="n">saves an API token for app.terraform.io</span></div><div class="c" data-l="More options"><code class="chip p">terraform logout</code></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>2. init: providers, modules and backends</h2>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Command</div><div>More options</div></div>
+<div class="r"><div class="a">Prepare a folder</div><div class="c" data-l="Command"><code class="chip k">terraform init</code><span class="n">downloads providers and modules and sets up the backend</span></div><div class="c" data-l="More options"><code class="chip p">terraform init -input=false</code><span class="n">no prompts, for scripts and CI</span></div></div>
+<div class="r"><div class="a">Upgrade providers and modules</div><div class="c" data-l="Command"><code class="chip k">terraform init -upgrade</code><span class="n">newest versions your constraints allow; updates the lock file</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Pass backend settings at init</div><div class="c" data-l="Command"><code class="chip k">terraform init -backend-config=prod.s3.tfbackend</code><span class="n">keeps per-environment settings out of the code</span></div><div class="c" data-l="More options"><code class="chip p">terraform init -backend-config=&quot;key=prod/terraform.tfstate&quot;</code><span class="n">one setting at a time</span></div></div>
+<div class="r"><div class="a">You changed the backend settings</div><div class="c" data-l="Command"><code class="chip k">terraform init -migrate-state</code><span class="n">copies the existing state to the new backend</span></div><div class="c" data-l="More options"><code class="chip p">terraform init -reconfigure</code><span class="n">starts fresh with the new backend; state is not copied</span></div></div>
+<div class="r"><div class="a">Init without a backend (CI checks)</div><div class="c" data-l="Command"><code class="chip k">terraform init -backend=false</code><span class="n">enough for validate; no state access needed</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Don&#x27;t touch the lock file</div><div class="c" data-l="Command"><code class="chip k">terraform init -lockfile=readonly</code><span class="n">verifies checksums but never changes .terraform.lock.hcl</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Lock providers for every platform your team uses</div><div class="c" data-l="Command"><code class="chip k">terraform providers lock -platform=windows_amd64 -platform=linux_amd64 -platform=darwin_arm64</code><span class="n">then commit .terraform.lock.hcl</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Which providers and modules are used</div><div class="c" data-l="Command"><code class="chip k">terraform providers</code></div><div class="c" data-l="More options"><code class="chip p">terraform modules</code><span class="n">every module with its source and version</span></div></div>
+<div class="r"><div class="a">Download or update modules only</div><div class="c" data-l="Command"><code class="chip k">terraform get</code></div><div class="c" data-l="More options"><code class="chip p">terraform get -update</code></div></div>
+<div class="r"><div class="a">Copy providers for offline machines</div><div class="c" data-l="Command"><code class="chip k">terraform providers mirror ./mirror</code><span class="n">for machines without internet access</span></div><div class="c" data-l="More options"></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>3. Format, validate and test</h2>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Command</div><div>More options</div></div>
+<div class="r"><div class="a">Format the files in this folder</div><div class="c" data-l="Command"><code class="chip k">terraform fmt</code></div><div class="c" data-l="More options"><code class="chip p">terraform fmt -recursive</code><span class="n">subfolders too</span></div></div>
+<div class="r"><div class="a">Check formatting without changing files</div><div class="c" data-l="Command"><code class="chip k">terraform fmt -check -recursive</code><span class="n">non-zero exit code if anything needs formatting; good for CI</span></div><div class="c" data-l="More options"><code class="chip p">terraform fmt -check -diff</code><span class="n">show what would change</span></div></div>
+<div class="r"><div class="a">Check the code is valid</div><div class="c" data-l="Command"><code class="chip k">terraform validate</code><span class="n">syntax, references and types; run init first</span></div><div class="c" data-l="More options"><code class="chip p">terraform validate -json</code><span class="n">machine-readable results</span></div></div>
+<div class="r"><div class="a">Run the tests</div><div class="c" data-l="Command"><code class="chip k">terraform test</code><span class="n">runs the .tftest.hcl files in the folder and in tests/</span></div><div class="c" data-l="More options"><code class="chip p">terraform test -filter=tests/validations.tftest.hcl</code><span class="n">one test file</span></div></div>
+<div class="r"><div class="a">Lint and security-scan the code</div><div class="c" data-l="Command"><code class="chip k">tflint</code><span class="n">third-party linter; catches provider-specific mistakes</span></div><div class="c" data-l="More options"><code class="chip p">trivy config .</code><code class="chip p">checkov -d .</code><span class="n">third-party security scanners</span></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>4. plan and apply</h2>
+<div class="tip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ps)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:4px"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="11" x2="12" y2="16.5"></line><line x1="12" y1="7.5" x2="12" y2="7.51"></line></svg><div><b>Read the plan before you apply</b> — <code class="chip k" style="padding:1px 6px">+</code> create &nbsp;·&nbsp; <code class="chip k" style="padding:1px 6px">~</code> update in place &nbsp;·&nbsp; <code class="chip k" style="padding:1px 6px">-</code> destroy &nbsp;·&nbsp; <code class="chip k" style="padding:1px 6px">-/+</code> destroy, then create a replacement &nbsp;·&nbsp; <code class="chip k" style="padding:1px 6px">+/-</code> create the replacement first &nbsp;·&nbsp; <code class="chip k" style="padding:1px 6px">&lt;=</code> read a data source. Stop and check any destroy or replace you didn't expect: the plan marks the argument that caused it with <b># forces replacement</b>. Saving the plan with -out and applying that file means Terraform makes exactly the changes you reviewed.</div></div>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Command</div><div>More options</div></div>
+<div class="g">Plan</div>
+<div class="r"><div class="a">Preview the changes</div><div class="c" data-l="Command"><code class="chip k">terraform plan</code></div><div class="c" data-l="More options"><code class="chip p">terraform plan -out=tfplan</code><span class="n">save the plan to apply later</span></div></div>
+<div class="r"><div class="a">Set variables for this run</div><div class="c" data-l="Command"><code class="chip k">terraform plan -var=&quot;region=us-east-1&quot;</code><span class="n">repeat -var for more</span></div><div class="c" data-l="More options"><code class="chip p">terraform plan -var-file=prod.tfvars</code><span class="n">load values from a file</span></div></div>
+<div class="r"><div class="a">See changes made outside Terraform (drift)</div><div class="c" data-l="Command"><code class="chip k">terraform plan -refresh-only</code><span class="n">compares state with the real resources</span></div><div class="c" data-l="More options"><code class="chip p">terraform apply -refresh-only</code><span class="n">saves the real values into state; replaces terraform refresh</span></div></div>
+<div class="r"><div class="a">Faster plan without checking real resources</div><div class="c" data-l="Command"><code class="chip k">terraform plan -refresh=false</code><span class="n">can miss drift; use with care</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Plan just one resource</div><div class="c" data-l="Command"><code class="chip k">terraform plan -target=aws_instance.web</code><span class="n">emergencies only; Terraform warns the plan may be incomplete</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Exit code for scripts and CI</div><div class="c" data-l="Command"><code class="chip k">terraform plan -detailed-exitcode</code><span class="n">0 = no changes, 1 = error, 2 = changes to apply</span></div><div class="c" data-l="More options"><code class="chip p">terraform plan -input=false -no-color</code><span class="n">no prompts or colour codes in logs</span></div></div>
+<div class="r"><div class="a">Read a saved plan</div><div class="c" data-l="Command"><code class="chip k">terraform show tfplan</code></div><div class="c" data-l="More options"><code class="chip p">terraform show -json tfplan</code><span class="n">JSON for policy and review tools</span></div></div>
+<div class="g">Apply</div>
+<div class="r"><div class="a">Apply a saved plan</div><div class="c" data-l="Command"><code class="chip k">terraform apply tfplan</code><span class="n">applies exactly what you reviewed, without asking again</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Plan and apply in one step</div><div class="c" data-l="Command"><code class="chip k">terraform apply</code><span class="n">shows the plan and waits for you to type yes</span></div><div class="c" data-l="More options"><code class="chip p">terraform apply -auto-approve</code><span class="n">skips the prompt: automation only</span></div></div>
+<div class="r"><div class="a">Replace (re-create) a resource</div><div class="c" data-l="Command"><code class="chip k">terraform apply -replace=aws_instance.web</code><span class="n">replaces the deprecated terraform taint</span></div><div class="c" data-l="More options"><code class="chip p">terraform plan -replace=aws_instance.web</code><span class="n">preview it first</span></div></div>
+<div class="r"><div class="a">Wait for a state lock instead of failing</div><div class="c" data-l="Command"><code class="chip k">terraform apply -lock-timeout=5m</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Fewer changes at the same time</div><div class="c" data-l="Command"><code class="chip k">terraform apply -parallelism=5</code><span class="n">default 10; helps with API rate limits</span></div><div class="c" data-l="More options"></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>5. destroy</h2>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Code or command</div><div>More options</div></div>
+<div class="r"><div class="a">Preview a destroy</div><div class="c" data-l="Code or command"><code class="chip k">terraform plan -destroy</code></div><div class="c" data-l="More options"><code class="chip p">terraform plan -destroy -out=destroy.tfplan</code><span class="n">review it, then terraform apply destroy.tfplan</span></div></div>
+<div class="r"><div class="a">Destroy everything in this configuration</div><div class="c" data-l="Code or command"><code class="chip k">terraform destroy</code><span class="n">lists what will go and asks for yes</span></div><div class="c" data-l="More options"><code class="chip p">terraform apply -destroy</code><span class="n">the same thing</span></div></div>
+<div class="r"><div class="a">Destroy one resource</div><div class="c" data-l="Code or command"><code class="chip k">terraform destroy -target=aws_instance.web</code><span class="n">anything that depends on it is destroyed too</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Stop a resource from ever being destroyed</div><div class="c" data-l="Code or command"><code class="chip k">lifecycle {
+  prevent_destroy = true
+}</code><span class="n">inside the resource block; any plan that would destroy it fails</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Stop managing a resource but keep it</div><div class="c" data-l="Code or command"><code class="chip k">removed block</code><span class="n">see section 7</span></div><div class="c" data-l="More options"><code class="chip p">terraform state rm aws_instance.web</code><span class="n">the older way, with no plan</span></div></div>
+</div>
+</div>
+<div class="foot">
+<div class="tip"><b>Files to know</b><div><code class="chip k" style="padding:1px 6px">*.tf</code> → your code<br><code class="chip k" style="padding:1px 6px">terraform.tfvars</code>, <code class="chip k" style="padding:1px 6px">*.auto.tfvars</code> → variable values, loaded automatically<br><code class="chip k" style="padding:1px 6px">.terraform.lock.hcl</code> → provider versions and checksums: commit it<br><code class="chip k" style="padding:1px 6px">.terraform/</code> → downloaded providers and modules: don't commit<br><code class="chip k" style="padding:1px 6px">terraform.tfstate</code> → the state: never commit it; it can contain secrets</div></div>
+<div class="tip"><b>Keep these out of Git (.gitignore)</b><div><code class="chip k" style="padding:1px 6px">.terraform/</code><br><code class="chip k" style="padding:1px 6px">*.tfstate</code> and <code class="chip k" style="padding:1px 6px">*.tfstate.*</code><br><code class="chip k" style="padding:1px 6px">.terraform.tfstate.lock.info</code><br>saved plan files (<code class="chip k" style="padding:1px 6px">tfplan</code>)<br><code class="chip k" style="padding:1px 6px">crash.log</code><br>.tfvars files that hold secrets</div></div>
+</div>
+</div>
+<div class="wrap" id="part-2">
+<div style="display:flex;flex-direction:column;gap:10px;padding-bottom:24px;border-bottom:1px solid oklch(0.30 0.02 260)">
+<div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:oklch(0.68 0.015 260)">Part 2 of 3 · Terraform Cheat Sheet</div>
+<h1 style="font-size:28px;font-weight:800;letter-spacing:-0.3px;color:oklch(0.97 0.005 260)">State, environments and troubleshooting</h1>
+<div style="font-size:14px;color:oklch(0.72 0.015 260)">State commands, importing and refactoring, workspaces and backends, environment variables and shells, and common errors.</div>
+<div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:4px;font-size:12px">
+<div style="display:flex;align-items:center;gap:7px;color:oklch(0.82 0.06 70)"><span style="width:10px;height:10px;border-radius:3px;background:oklch(0.75 0.15 70);display:inline-block"></span>Command (the everyday form)</div>
+<div style="display:flex;align-items:center;gap:7px;color:oklch(0.82 0.06 250)"><span style="width:10px;height:10px;border-radius:3px;background:oklch(0.75 0.15 250);display:inline-block"></span>More options and variations</div>
+</div>
+
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>6. Inspect and change state</h2>
+<div class="tip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ps)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:4px"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="11" x2="12" y2="16.5"></line><line x1="12" y1="7.5" x2="12" y2="7.51"></line></svg><div><b>State is Terraform's record of what it manages</b> — it links each resource in your code to a real object. Keep it in a remote backend with locking, never edit the file by hand, and back it up with <code class="chip k" style="padding:1px 6px">terraform state pull &gt; backup.tfstate</code> before any command that changes it. Prefer the import, moved and removed blocks in section 7: unlike state commands, they show up in the plan and in code review.</div></div>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Command</div><div>More options</div></div>
+<div class="g">Look at state</div>
+<div class="r"><div class="a">List everything Terraform manages</div><div class="c" data-l="Command"><code class="chip k">terraform state list</code></div><div class="c" data-l="More options"><code class="chip p">terraform state list module.network</code><span class="n">filter by address</span></div></div>
+<div class="r"><div class="a">Details of one resource</div><div class="c" data-l="Command"><code class="chip k">terraform state show aws_instance.web</code></div><div class="c" data-l="More options"><code class="chip p">terraform state show &#x27;aws_instance.web[&quot;a&quot;]&#x27;</code><span class="n">quote addresses with brackets; PowerShell needs extra escaping (section 9)</span></div></div>
+<div class="r"><div class="a">Show the outputs</div><div class="c" data-l="Command"><code class="chip k">terraform output</code></div><div class="c" data-l="More options"><code class="chip p">terraform output -json</code><span class="n">shows sensitive values in plain text</span></div></div>
+<div class="r"><div class="a">One output, for a script</div><div class="c" data-l="Command"><code class="chip k">terraform output -raw db_endpoint</code><span class="n">no quotes; strings, numbers and booleans only</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Everything in the state, readable</div><div class="c" data-l="Command"><code class="chip k">terraform show</code></div><div class="c" data-l="More options"><code class="chip p">terraform show -json</code><span class="n">full detail for scripts</span></div></div>
+<div class="r"><div class="a">Draw the dependency graph</div><div class="c" data-l="Command"><code class="chip k">terraform graph -type=plan | dot -Tsvg &gt; graph.svg</code><span class="n">needs Graphviz installed</span></div><div class="c" data-l="More options"></div></div>
+<div class="g">Change state (back it up first)</div>
+<div class="r"><div class="a">Back up the state</div><div class="c" data-l="Command"><code class="chip k">terraform state pull &gt; backup.tfstate</code><span class="n">works with any backend</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Rename or move a resource</div><div class="c" data-l="Command"><code class="chip k">terraform state mv aws_instance.web aws_instance.app</code><span class="n">a moved block is safer: it goes through the plan</span></div><div class="c" data-l="More options"><code class="chip p">terraform state mv -dry-run aws_instance.web aws_instance.app</code><span class="n">show what would move</span></div></div>
+<div class="r"><div class="a">Stop managing a resource (it keeps running)</div><div class="c" data-l="Command"><code class="chip k">terraform state rm aws_instance.web</code><span class="n">the real resource is not destroyed</span></div><div class="c" data-l="More options"><code class="chip p">terraform state rm -dry-run aws_instance.web</code></div></div>
+<div class="r"><div class="a">Change a provider&#x27;s source address</div><div class="c" data-l="Command"><code class="chip k">terraform state replace-provider hashicorp/aws registry.example.com/acme/aws</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Overwrite the remote state</div><div class="c" data-l="Command"><code class="chip k">terraform state push backup.tfstate</code><span class="n">dangerous last resort: replaces the remote copy</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Release a stuck lock</div><div class="c" data-l="Command"><code class="chip k">terraform force-unlock LOCK_ID</code><span class="n">the ID is in the error; only if nobody else is running Terraform</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Mark a resource for re-creation (old way)</div><div class="c" data-l="Command"><code class="chip k">terraform taint aws_instance.web</code><span class="n">deprecated: use terraform apply -replace</span></div><div class="c" data-l="More options"><code class="chip p">terraform untaint aws_instance.web</code></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>7. Import, move and remove resources</h2>
+<div class="tip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ps)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:4px"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="11" x2="12" y2="16.5"></line><line x1="12" y1="7.5" x2="12" y2="7.51"></line></svg><div><b>Use blocks, not commands</b> — import, moved and removed blocks go in your .tf files, appear in <code class="chip k" style="padding:1px 6px">terraform plan</code>, and get reviewed like any other change. After the apply you can delete import blocks; keep moved blocks in shared modules so everyone else's state moves too.</div></div>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Code or command</div><div>More options</div></div>
+<div class="g">Bring existing resources under Terraform</div>
+<div class="r"><div class="a">Import one resource</div><div class="c" data-l="Code or command"><code class="chip k">import {
+  to = aws_instance.web
+  id = &quot;i-0abc1234&quot;
+}</code><span class="n">then terraform plan; the import happens on apply</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Write the resource code for you</div><div class="c" data-l="Code or command"><code class="chip k">terraform plan -generate-config-out=generated.tf</code><span class="n">experimental; for import blocks with no resource block yet. The file must not exist; review it before applying</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Import many at once</div><div class="c" data-l="Code or command"><code class="chip k">import {
+  for_each = var.instance_ids
+  to       = aws_instance.web[each.key]
+  id       = each.value
+}</code><span class="n">for_each takes a map or a set of strings</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Find unmanaged resources to import</div><div class="c" data-l="Code or command"><code class="chip k">terraform query</code><span class="n">runs the list blocks in your .tfquery.hcl files</span></div><div class="c" data-l="More options"><code class="chip p">terraform query -generate-config-out=to-import.tf</code><span class="n">writes import and resource blocks for what it finds</span></div></div>
+<div class="r"><div class="a">Command-line import (older)</div><div class="c" data-l="Code or command"><code class="chip k">terraform import aws_instance.web i-0abc1234</code><span class="n">write the resource block first; no plan preview</span></div><div class="c" data-l="More options"></div></div>
+<div class="g">Refactor without destroying</div>
+<div class="r"><div class="a">Rename a resource</div><div class="c" data-l="Code or command"><code class="chip k">moved {
+  from = aws_instance.web
+  to   = aws_instance.app
+}</code><span class="n">the plan shows a move instead of destroy and create</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Move a resource into a module</div><div class="c" data-l="Code or command"><code class="chip k">moved {
+  from = aws_instance.web
+  to   = module.app.aws_instance.web
+}</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Switch from count to for_each</div><div class="c" data-l="Code or command"><code class="chip k">moved {
+  from = aws_instance.web[0]
+  to   = aws_instance.web[&quot;a&quot;]
+}</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Stop managing a resource but keep it</div><div class="c" data-l="Code or command"><code class="chip k">removed {
+  from = aws_instance.web
+  lifecycle {
+    destroy = false
+  }
+}</code><span class="n">delete the resource block at the same time</span></div><div class="c" data-l="More options"></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>8. Workspaces and backends</h2>
+<div class="tip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ps)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:4px"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="11" x2="12" y2="16.5"></line><line x1="12" y1="7.5" x2="12" y2="7.51"></line></svg><div><b>Workspaces or separate folders?</b> — workspaces give one configuration several state files, which suits short-lived copies such as dev or test. For production, many teams use a separate folder or backend key per environment, so prod gets its own settings, credentials and plan. <code class="chip k" style="padding:1px 6px">terraform.workspace</code> gives the current workspace name in code.</div></div>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Code or command</div><div>More options</div></div>
+<div class="g">Workspaces</div>
+<div class="r"><div class="a">Which workspace am I in?</div><div class="c" data-l="Code or command"><code class="chip k">terraform workspace show</code></div><div class="c" data-l="More options"><code class="chip p">terraform workspace list</code></div></div>
+<div class="r"><div class="a">Create a workspace</div><div class="c" data-l="Code or command"><code class="chip k">terraform workspace new dev</code><span class="n">creates it and switches to it</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Switch workspace</div><div class="c" data-l="Code or command"><code class="chip k">terraform workspace select dev</code></div><div class="c" data-l="More options"><code class="chip p">terraform workspace select -or-create dev</code><span class="n">creates it if it doesn&#x27;t exist</span></div></div>
+<div class="r"><div class="a">Delete a workspace</div><div class="c" data-l="Code or command"><code class="chip k">terraform workspace delete dev</code><span class="n">switch away first; it must not be tracking resources</span></div><div class="c" data-l="More options"><code class="chip p">terraform workspace delete -force dev</code><span class="n">deletes it anyway; Terraform loses track of its resources</span></div></div>
+<div class="r"><div class="a">Use the workspace name in code</div><div class="c" data-l="Code or command"><code class="chip k">name = &quot;web-${terraform.workspace}&quot;</code></div><div class="c" data-l="More options"></div></div>
+<div class="g">Backends: where the state lives</div>
+<div class="r"><div class="a">Amazon S3, with locking</div><div class="c" data-l="Code or command"><code class="chip k">terraform {
+  backend &quot;s3&quot; {
+    bucket       = &quot;acme-tfstate&quot;
+    key          = &quot;prod/terraform.tfstate&quot;
+    region       = &quot;us-east-1&quot;
+    use_lockfile = true
+  }
+}</code><span class="n">use_lockfile turns on S3 locking; DynamoDB locking is deprecated. Turn on bucket versioning</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Azure Storage</div><div class="c" data-l="Code or command"><code class="chip k">terraform {
+  backend &quot;azurerm&quot; {
+    use_cli              = true
+    use_azuread_auth     = true
+    storage_account_name = &quot;acmetfstate&quot;
+    container_name       = &quot;tfstate&quot;
+    key                  = &quot;prod.tfstate&quot;
+  }
+}</code><span class="n">signs in with az login; locking is built in</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">HCP Terraform</div><div class="c" data-l="Code or command"><code class="chip k">terraform {
+  cloud {
+    organization = &quot;acme&quot;
+    workspaces {
+      name = &quot;prod&quot;
+    }
+  }
+}</code><span class="n">run terraform login first</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Keep backend settings out of the code</div><div class="c" data-l="Code or command"><code class="chip k">terraform {
+  backend &quot;s3&quot; {}
+}</code><span class="n">then terraform init -backend-config=prod.s3.tfbackend</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Move state to a new backend</div><div class="c" data-l="Code or command"><code class="chip k">terraform init -migrate-state</code><span class="n">after changing the backend block</span></div><div class="c" data-l="More options"></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>9. Environment variables and shells</h2>
+<div class="tip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ps)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:4px"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="11" x2="12" y2="16.5"></line><line x1="12" y1="7.5" x2="12" y2="7.51"></line></svg><div><b>These last until you close the terminal</b> — to keep one, add it to ~/.bashrc, or in PowerShell to the file that <code class="chip k" style="padding:1px 6px">$PROFILE</code> points to. On Windows, Terraform's CLI settings file is %APPDATA%\terraform.rc.</div></div>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Bash / Linux / macOS</div><div>PowerShell</div></div>
+<div class="g">Logging and debugging</div>
+<div class="r"><div class="a">Turn on detailed logs</div><div class="c" data-l="Bash / Linux / macOS"><code class="chip k">export TF_LOG=DEBUG</code><span class="n">levels: TRACE, DEBUG, INFO, WARN, ERROR or JSON</span></div><div class="c" data-l="PowerShell"><code class="chip p">$env:TF_LOG = &quot;DEBUG&quot;</code></div></div>
+<div class="r"><div class="a">Save the log to a file</div><div class="c" data-l="Bash / Linux / macOS"><code class="chip k">export TF_LOG_PATH=terraform.log</code><span class="n">TF_LOG must be set too</span></div><div class="c" data-l="PowerShell"><code class="chip p">$env:TF_LOG_PATH = &quot;terraform.log&quot;</code></div></div>
+<div class="r"><div class="a">Logs from providers only</div><div class="c" data-l="Bash / Linux / macOS"><code class="chip k">export TF_LOG_PROVIDER=DEBUG</code><span class="n">TF_LOG_CORE for Terraform itself</span></div><div class="c" data-l="PowerShell"><code class="chip p">$env:TF_LOG_PROVIDER = &quot;DEBUG&quot;</code></div></div>
+<div class="r"><div class="a">Turn logging off</div><div class="c" data-l="Bash / Linux / macOS"><code class="chip k">unset TF_LOG TF_LOG_PATH</code></div><div class="c" data-l="PowerShell"><code class="chip p">Remove-Item Env:TF_LOG, Env:TF_LOG_PATH</code></div></div>
+<div class="g">Variables and defaults</div>
+<div class="r"><div class="a">Set a Terraform variable</div><div class="c" data-l="Bash / Linux / macOS"><code class="chip k">export TF_VAR_region=us-east-1</code><span class="n">sets var.region; -var and .tfvars files win over it</span></div><div class="c" data-l="PowerShell"><code class="chip p">$env:TF_VAR_region = &quot;us-east-1&quot;</code></div></div>
+<div class="r"><div class="a">Default options for a command</div><div class="c" data-l="Bash / Linux / macOS"><code class="chip k">export TF_CLI_ARGS_plan=&quot;-parallelism=5&quot;</code><span class="n">also TF_CLI_ARGS_apply and so on</span></div><div class="c" data-l="PowerShell"><code class="chip p">$env:TF_CLI_ARGS_plan = &quot;-parallelism=5&quot;</code></div></div>
+<div class="r"><div class="a">Running in CI or scripts</div><div class="c" data-l="Bash / Linux / macOS"><code class="chip k">export TF_IN_AUTOMATION=1</code><code class="chip k">export TF_INPUT=0</code><span class="n">shorter output and no prompts</span></div><div class="c" data-l="PowerShell"><code class="chip p">$env:TF_IN_AUTOMATION = &quot;1&quot;</code><code class="chip p">$env:TF_INPUT = &quot;0&quot;</code></div></div>
+<div class="r"><div class="a">Share downloaded providers between projects</div><div class="c" data-l="Bash / Linux / macOS"><code class="chip k">export TF_PLUGIN_CACHE_DIR=&quot;$HOME/.terraform.d/plugin-cache&quot;</code><span class="n">faster terraform init</span></div><div class="c" data-l="PowerShell"><code class="chip p">$env:TF_PLUGIN_CACHE_DIR = &quot;$env:APPDATA\terraform.d\plugin-cache&quot;</code></div></div>
+<div class="r"><div class="a">Use a workspace without selecting it</div><div class="c" data-l="Bash / Linux / macOS"><code class="chip k">export TF_WORKSPACE=dev</code></div><div class="c" data-l="PowerShell"><code class="chip p">$env:TF_WORKSPACE = &quot;dev&quot;</code></div></div>
+<div class="g">Cloud sign-in for providers</div>
+<div class="r"><div class="a">AWS: use a named profile</div><div class="c" data-l="Bash / Linux / macOS"><code class="chip k">export AWS_PROFILE=prod</code><span class="n">set up with aws configure or aws sso login</span></div><div class="c" data-l="PowerShell"><code class="chip p">$env:AWS_PROFILE = &quot;prod&quot;</code></div></div>
+<div class="r"><div class="a">Azure: use your Azure CLI login</div><div class="c" data-l="Bash / Linux / macOS"><code class="chip k">az login</code><code class="chip k">export ARM_SUBSCRIPTION_ID=&lt;subscription-id&gt;</code><span class="n">the azurerm provider also needs the subscription ID</span></div><div class="c" data-l="PowerShell"><code class="chip p">az login</code><code class="chip p">$env:ARM_SUBSCRIPTION_ID = &quot;&lt;subscription-id&gt;&quot;</code></div></div>
+<div class="g">Quoting and line breaks</div>
+<div class="r"><div class="a">Address with brackets</div><div class="c" data-l="Bash / Linux / macOS"><code class="chip k">terraform state show &#x27;aws_instance.web[&quot;a&quot;]&#x27;</code></div><div class="c" data-l="PowerShell"><code class="chip p">terraform state show &#x27;aws_instance.web[\&quot;a\&quot;]&#x27;</code><span class="n">Windows PowerShell 5.1; in PowerShell 7.3 or later use the Bash form</span></div></div>
+<div class="r"><div class="a">Lists, maps or tricky quoting</div><div class="c" data-l="Bash / Linux / macOS"><code class="chip k">terraform plan -var-file=prod.tfvars</code><span class="n">put complex values in a .tfvars file instead of -var</span></div><div class="c" data-l="PowerShell"><code class="chip p">terraform plan -var-file=prod.tfvars</code></div></div>
+<div class="r"><div class="a">Split a long command over lines</div><div class="c" data-l="Bash / Linux / macOS"><code class="chip k">terraform plan \
+  -var-file=prod.tfvars \
+  -out=tfplan</code></div><div class="c" data-l="PowerShell"><code class="chip p">terraform plan `
+  -var-file=prod.tfvars `
+  -out=tfplan</code></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>10. Common errors and fixes</h2>
+<div class="tbl">
+<div class="th"><div>You see</div><div>Try</div><div>Also</div></div>
+<div class="r"><div class="a">Error acquiring the state lock</div><div class="c" data-l="Try"><code class="chip k">terraform force-unlock LOCK_ID</code><span class="n">only if the run that took the lock has really stopped</span></div><div class="c" data-l="Also"><code class="chip p">terraform plan -lock-timeout=5m</code><span class="n">or wait for the running job to finish</span></div></div>
+<div class="r"><div class="a">Inconsistent dependency lock file</div><div class="c" data-l="Try"><code class="chip k">terraform init -upgrade</code><span class="n">after adding a provider or changing its version</span></div><div class="c" data-l="Also"><code class="chip p">terraform providers lock -platform=linux_amd64</code><span class="n">a CI machine needs checksums for its own platform</span></div></div>
+<div class="r"><div class="a">Backend configuration changed</div><div class="c" data-l="Try"><code class="chip k">terraform init -migrate-state</code><span class="n">keeps the existing state</span></div><div class="c" data-l="Also"><code class="chip p">terraform init -reconfigure</code><span class="n">starts over without copying state</span></div></div>
+<div class="r"><div class="a">Module not installed</div><div class="c" data-l="Try"><code class="chip k">terraform init</code></div><div class="c" data-l="Also"><code class="chip p">terraform get -update</code><span class="n">after changing a module&#x27;s source or version</span></div></div>
+<div class="r"><div class="a">No value for required variable</div><div class="c" data-l="Try"><code class="chip k">terraform plan -var-file=prod.tfvars</code><span class="n">or set TF_VAR_name, or give the variable a default</span></div><div class="c" data-l="Also"></div></div>
+<div class="r"><div class="a">Unsupported Terraform Core version</div><div class="c" data-l="Try"><code class="chip k">terraform version</code><span class="n">compare with required_version in the code</span></div><div class="c" data-l="Also"><code class="chip p">winget upgrade --id Hashicorp.Terraform -e</code><span class="n">update Terraform on Windows</span></div></div>
+<div class="r"><div class="a">The resource already exists</div><div class="c" data-l="Try"><code class="chip k">import {
+  to = aws_s3_bucket.logs
+  id = &quot;acme-logs&quot;
+}</code><span class="n">adopt the existing resource instead of creating it</span></div><div class="c" data-l="Also"></div></div>
+<div class="r"><div class="a">Plan wants to replace something (-/+)</div><div class="c" data-l="Try"><code class="chip k">terraform plan</code><span class="n">find &#x27;# forces replacement&#x27; next to the argument that changed</span></div><div class="c" data-l="Also"><code class="chip p">moved block</code><span class="n">if you renamed it, add a moved block (section 7)</span></div></div>
+<div class="r"><div class="a">Changes keep appearing that you didn&#x27;t make</div><div class="c" data-l="Try"><code class="chip k">terraform plan -refresh-only</code><span class="n">shows drift made outside Terraform</span></div><div class="c" data-l="Also"><code class="chip p">lifecycle {
+  ignore_changes = [tags]
+}</code><span class="n">ignore an argument another tool manages</span></div></div>
+<div class="r"><div class="a">A crash or a confusing error</div><div class="c" data-l="Try"><code class="chip k">export TF_LOG=DEBUG</code><span class="n">re-run and read the log; PowerShell: $env:TF_LOG = &quot;DEBUG&quot;</span></div><div class="c" data-l="Also"><code class="chip p">crash.log</code><span class="n">written to the folder if Terraform itself crashes</span></div></div>
+</div>
+</div>
+<div class="foot">
+<div class="tip"><b>Safe state routine</b><div>1. terraform state pull > backup.tfstate<br>2. run the state command<br>3. terraform plan should show no unexpected changes<br>4. keep the backup until you're sure</div></div>
+<div class="tip"><b>Where to get help</b><div>terraform -help → every command<br>terraform plan -help → options for one command<br>terraform console → test expressions<br>registry.terraform.io → provider and module docs</div></div>
+</div>
+</div>
+<div class="wrap" id="part-3">
+<div style="display:flex;flex-direction:column;gap:10px;padding-bottom:24px;border-bottom:1px solid oklch(0.30 0.02 260)">
+<div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:oklch(0.68 0.015 260)">Part 3 of 3 · Terraform Cheat Sheet</div>
+<h1 style="font-size:28px;font-weight:800;letter-spacing:-0.3px;color:oklch(0.97 0.005 260)">Writing configuration</h1>
+<div style="font-size:14px;color:oklch(0.72 0.015 260)">Variables and outputs, resources and meta-arguments, providers and modules, expressions and functions, tests, and best practices.</div>
+<div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:4px;font-size:12px">
+<div style="display:flex;align-items:center;gap:7px;color:oklch(0.82 0.06 70)"><span style="width:10px;height:10px;border-radius:3px;background:oklch(0.75 0.15 70);display:inline-block"></span>Command (the everyday form)</div>
+<div style="display:flex;align-items:center;gap:7px;color:oklch(0.82 0.06 250)"><span style="width:10px;height:10px;border-radius:3px;background:oklch(0.75 0.15 250);display:inline-block"></span>More options and variations</div>
+</div>
+
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>11. Variables, locals and outputs</h2>
+<div class="tip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ps)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:4px"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="11" x2="12" y2="16.5"></line><line x1="12" y1="7.5" x2="12" y2="7.51"></line></svg><div><b>Where variable values come from</b>, highest priority first: <code class="chip k" style="padding:1px 6px">-var</code> and <code class="chip k" style="padding:1px 6px">-var-file</code> on the command line (later ones win) → <code class="chip k" style="padding:1px 6px">*.auto.tfvars</code> files → <code class="chip k" style="padding:1px 6px">terraform.tfvars</code> → <code class="chip k" style="padding:1px 6px">TF_VAR_</code> environment variables → the variable's default. Terraform asks for any required variable that still has no value.</div></div>
+<div class="tbl">
+<div class="th"><div>Action</div><div>In your .tf files</div><div>More options</div></div>
+<div class="r"><div class="a">Declare a variable</div><div class="c" data-l="In your .tf files"><code class="chip k">variable &quot;region&quot; {
+  type        = string
+  description = &quot;AWS region&quot;
+  default     = &quot;us-east-1&quot;
+}</code></div><div class="c" data-l="More options"><code class="chip p">var.region</code><span class="n">how you use it</span></div></div>
+<div class="r"><div class="a">A secret value</div><div class="c" data-l="In your .tf files"><code class="chip k">variable &quot;db_password&quot; {
+  type      = string
+  sensitive = true
+}</code></div><div class="c" data-l="More options"><code class="chip p">ephemeral = true</code><span class="n">sensitive only hides the value on screen; it is still saved in state. ephemeral keeps it out of state and plan files, but only works where ephemeral values are allowed</span></div></div>
+<div class="r"><div class="a">Reject bad values</div><div class="c" data-l="In your .tf files"><code class="chip k">variable &quot;env&quot; {
+  type = string
+  validation {
+    condition     = contains([&quot;dev&quot;, &quot;prod&quot;], var.env)
+    error_message = &quot;env must be dev or prod.&quot;
+  }
+}</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Types</div><div class="c" data-l="In your .tf files"><code class="chip k">type = map(string)</code><span class="n">also string, number, bool, list(string), set(string)</span></div><div class="c" data-l="More options"><code class="chip p">type = object({ name = string, size = optional(number, 1) })</code><span class="n">optional() attribute with a default</span></div></div>
+<div class="r"><div class="a">Values from a file</div><div class="c" data-l="In your .tf files"><code class="chip k">terraform.tfvars</code><span class="n">and *.auto.tfvars load automatically</span></div><div class="c" data-l="More options"><code class="chip p">terraform plan -var-file=prod.tfvars</code><span class="n">any other file</span></div></div>
+<div class="r"><div class="a">Local values</div><div class="c" data-l="In your .tf files"><code class="chip k">locals {
+  name = &quot;${var.env}-web&quot;
+}</code></div><div class="c" data-l="More options"><code class="chip p">local.name</code><span class="n">declared in locals, used as local.</span></div></div>
+<div class="r"><div class="a">Output a value</div><div class="c" data-l="In your .tf files"><code class="chip k">output &quot;public_ip&quot; {
+  value       = aws_instance.web.public_ip
+  description = &quot;Web server IP&quot;
+}</code></div><div class="c" data-l="More options"><code class="chip p">sensitive = true</code><span class="n">hide a secret output in the CLI</span></div></div>
+<div class="r"><div class="a">Read another configuration&#x27;s outputs</div><div class="c" data-l="In your .tf files"><code class="chip k">data &quot;terraform_remote_state&quot; &quot;network&quot; {
+  backend = &quot;s3&quot;
+  config = {
+    bucket = &quot;acme-tfstate&quot;
+    key    = &quot;network/terraform.tfstate&quot;
+    region = &quot;us-east-1&quot;
+  }
+}</code></div><div class="c" data-l="More options"><code class="chip p">data.terraform_remote_state.network.outputs.vpc_id</code></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>12. Resources, data sources and meta-arguments</h2>
+<div class="tbl">
+<div class="th"><div>Action</div><div>In your .tf files</div><div>More options</div></div>
+<div class="g">Resources and data sources</div>
+<div class="r"><div class="a">Create a resource</div><div class="c" data-l="In your .tf files"><code class="chip k">resource &quot;aws_s3_bucket&quot; &quot;logs&quot; {
+  bucket = &quot;acme-logs&quot;
+}</code></div><div class="c" data-l="More options"><code class="chip p">aws_s3_bucket.logs.arn</code><span class="n">refer to it as type.name.attribute</span></div></div>
+<div class="r"><div class="a">Read something that already exists</div><div class="c" data-l="In your .tf files"><code class="chip k">data &quot;aws_caller_identity&quot; &quot;current&quot; {}</code><span class="n">data sources only read; they never change anything</span></div><div class="c" data-l="More options"><code class="chip p">data.aws_caller_identity.current.account_id</code></div></div>
+<div class="g">Several copies</div>
+<div class="r"><div class="a">A fixed number of copies</div><div class="c" data-l="In your .tf files"><code class="chip k">resource &quot;aws_instance&quot; &quot;web&quot; {
+  count = 3
+  # ...
+}</code></div><div class="c" data-l="More options"><code class="chip p">aws_instance.web[0]</code><span class="n">count.index is 0, 1 and 2 inside the block</span></div></div>
+<div class="r"><div class="a">One copy per item in a map or set</div><div class="c" data-l="In your .tf files"><code class="chip k">for_each = toset([&quot;a&quot;, &quot;b&quot;])</code><span class="n">each.key and each.value inside the block</span></div><div class="c" data-l="More options"><code class="chip p">aws_instance.web[&quot;a&quot;]</code><span class="n">how you refer to one copy</span></div></div>
+<div class="r"><div class="a">Create it only sometimes</div><div class="c" data-l="In your .tf files"><code class="chip k">count = var.enabled ? 1 : 0</code><span class="n">0 means don&#x27;t create it</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Repeat a nested block</div><div class="c" data-l="In your .tf files"><code class="chip k">dynamic &quot;ingress&quot; {
+  for_each = var.ports
+  content {
+    from_port = ingress.value
+    to_port   = ingress.value
+    protocol  = &quot;tcp&quot;
+  }
+}</code></div><div class="c" data-l="More options"></div></div>
+<div class="g">Order and lifecycle</div>
+<div class="r"><div class="a">Depend on something Terraform can&#x27;t see</div><div class="c" data-l="In your .tf files"><code class="chip k">depends_on = [aws_iam_role_policy.read]</code><span class="n">references already create dependencies; use this only when they don&#x27;t</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Replace without downtime</div><div class="c" data-l="In your .tf files"><code class="chip k">lifecycle {
+  create_before_destroy = true
+}</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Ignore changes made elsewhere</div><div class="c" data-l="In your .tf files"><code class="chip k">lifecycle {
+  ignore_changes = [tags]
+}</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Prevent accidental deletion</div><div class="c" data-l="In your .tf files"><code class="chip k">lifecycle {
+  prevent_destroy = true
+}</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Re-create when something else changes</div><div class="c" data-l="In your .tf files"><code class="chip k">lifecycle {
+  replace_triggered_by = [aws_launch_template.web.latest_version]
+}</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Check a condition before changing anything</div><div class="c" data-l="In your .tf files"><code class="chip k">lifecycle {
+  precondition {
+    condition     = var.size &lt;= 10
+    error_message = &quot;size must be 10 or less.&quot;
+  }
+}</code></div><div class="c" data-l="More options"></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>13. Providers, versions and modules</h2>
+<div class="tip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ps)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:4px"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="11" x2="12" y2="16.5"></line><line x1="12" y1="7.5" x2="12" y2="7.51"></line></svg><div><b>Version constraints</b> — <code class="chip k" style="padding:1px 6px">= 1.2.0</code> exactly that version &nbsp;·&nbsp; <code class="chip k" style="padding:1px 6px">&gt;= 1.2</code> that or newer &nbsp;·&nbsp; <code class="chip k" style="padding:1px 6px">~&gt; 1.2</code> 1.2 or newer but below 2.0 &nbsp;·&nbsp; <code class="chip k" style="padding:1px 6px">~&gt; 1.2.0</code> 1.2.x only. Use <code class="chip k" style="padding:1px 6px">~&gt;</code> in your root configuration and commit .terraform.lock.hcl so everyone gets the same provider builds.</div></div>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Code or command</div><div>More options</div></div>
+<div class="g">Providers and versions</div>
+<div class="r"><div class="a">Pin Terraform and provider versions</div><div class="c" data-l="Code or command"><code class="chip k">terraform {
+  required_version = &quot;&gt;= 1.10&quot;
+  required_providers {
+    aws = {
+      source  = &quot;hashicorp/aws&quot;
+      version = &quot;~&gt; 6.0&quot;
+    }
+  }
+}</code></div><div class="c" data-l="More options"><code class="chip p">terraform init -upgrade</code><span class="n">run after changing a version</span></div></div>
+<div class="r"><div class="a">Configure a provider</div><div class="c" data-l="Code or command"><code class="chip k">provider &quot;aws&quot; {
+  region = var.region
+}</code></div><div class="c" data-l="More options"><code class="chip p">provider &quot;azurerm&quot; {
+  subscription_id = var.subscription_id
+  features {}
+}</code></div></div>
+<div class="r"><div class="a">A second copy of a provider</div><div class="c" data-l="Code or command"><code class="chip k">provider &quot;aws&quot; {
+  alias  = &quot;west&quot;
+  region = &quot;us-west-2&quot;
+}</code></div><div class="c" data-l="More options"><code class="chip p">provider = aws.west</code><span class="n">inside a resource that should use it</span></div></div>
+<div class="g">Modules</div>
+<div class="r"><div class="a">Use a local module</div><div class="c" data-l="Code or command"><code class="chip k">module &quot;network&quot; {
+  source = &quot;./modules/network&quot;
+  cidr   = &quot;10.0.0.0/16&quot;
+}</code></div><div class="c" data-l="More options"><code class="chip p">module.network.vpc_id</code><span class="n">use the module&#x27;s outputs</span></div></div>
+<div class="r"><div class="a">Use a registry module</div><div class="c" data-l="Code or command"><code class="chip k">module &quot;vpc&quot; {
+  source  = &quot;terraform-aws-modules/vpc/aws&quot;
+  version = &quot;~&gt; 6.0&quot;
+}</code></div><div class="c" data-l="More options"><code class="chip p">registry.terraform.io</code><span class="n">browse modules and their inputs</span></div></div>
+<div class="r"><div class="a">Use a module from Git</div><div class="c" data-l="Code or command"><code class="chip k">source = &quot;git::https://github.com/acme/modules.git//network?ref=v1.2.0&quot;</code><span class="n">pin to a tag with ?ref=</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Pass a provider into a module</div><div class="c" data-l="Code or command"><code class="chip k">providers = { aws = aws.west }</code><span class="n">inside the module block</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">After adding or changing a module</div><div class="c" data-l="Code or command"><code class="chip k">terraform init</code></div><div class="c" data-l="More options"><code class="chip p">terraform get -update</code></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>14. Expressions and functions</h2>
+<div class="tbl">
+<div class="th"><div>Action</div><div>Example</div><div>More options</div></div>
+<div class="r"><div class="a">Try any of these interactively</div><div class="c" data-l="Example"><code class="chip k">terraform console</code><span class="n">type exit or press Ctrl+D to leave</span></div><div class="c" data-l="More options"><code class="chip p">echo &#x27;upper(&quot;web&quot;)&#x27; | terraform console</code><span class="n">one answer, for scripts</span></div></div>
+<div class="r"><div class="a">Insert a value into text</div><div class="c" data-l="Example"><code class="chip k">&quot;${var.env}-web&quot;</code></div><div class="c" data-l="More options"><code class="chip p">format(&quot;%s-%s&quot;, var.env, var.app)</code></div></div>
+<div class="r"><div class="a">If / else</div><div class="c" data-l="Example"><code class="chip k">var.env == &quot;prod&quot; ? 3 : 1</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Transform a list</div><div class="c" data-l="Example"><code class="chip k">[for s in var.names : upper(s)]</code></div><div class="c" data-l="More options"><code class="chip p">[for s in var.names : s if s != &quot;&quot;]</code><span class="n">filter with if</span></div></div>
+<div class="r"><div class="a">Build a map</div><div class="c" data-l="Example"><code class="chip k">{ for k, v in var.tags : k =&gt; upper(v) }</code></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">One attribute from every copy</div><div class="c" data-l="Example"><code class="chip k">aws_instance.web[*].id</code><span class="n">for count resources</span></div><div class="c" data-l="More options"><code class="chip p">values(aws_instance.web)[*].id</code><span class="n">for for_each resources</span></div></div>
+<div class="r"><div class="a">Maps</div><div class="c" data-l="Example"><code class="chip k">merge(local.tags, { Name = &quot;web&quot; })</code></div><div class="c" data-l="More options"><code class="chip p">lookup(var.amis, var.region, &quot;ami-default&quot;)</code><span class="n">a value with a fallback</span></div></div>
+<div class="r"><div class="a">Strings</div><div class="c" data-l="Example"><code class="chip k">join(&quot;, &quot;, var.names)</code></div><div class="c" data-l="More options"><code class="chip p">split(&quot;,&quot;, var.csv)</code><code class="chip p">replace(var.name, &quot;_&quot;, &quot;-&quot;)</code><code class="chip p">lower(var.name)</code></div></div>
+<div class="r"><div class="a">Lists</div><div class="c" data-l="Example"><code class="chip k">length(var.names)</code></div><div class="c" data-l="More options"><code class="chip p">concat(var.a, var.b)</code><code class="chip p">flatten(var.nested)</code><code class="chip p">distinct(var.names)</code><code class="chip p">contains(var.names, &quot;web&quot;)</code></div></div>
+<div class="r"><div class="a">Networking</div><div class="c" data-l="Example"><code class="chip k">cidrsubnet(&quot;10.0.0.0/16&quot;, 8, 1)</code><span class="n">gives 10.0.1.0/24</span></div><div class="c" data-l="More options"><code class="chip p">cidrhost(&quot;10.0.1.0/24&quot;, 5)</code><span class="n">gives 10.0.1.5</span></div></div>
+<div class="r"><div class="a">Files and templates</div><div class="c" data-l="Example"><code class="chip k">file(&quot;${path.module}/init.sh&quot;)</code></div><div class="c" data-l="More options"><code class="chip p">templatefile(&quot;${path.module}/init.tftpl&quot;, { name = var.name })</code></div></div>
+<div class="r"><div class="a">JSON and YAML</div><div class="c" data-l="Example"><code class="chip k">jsonencode({ enabled = true })</code></div><div class="c" data-l="More options"><code class="chip p">jsondecode(file(&quot;config.json&quot;))</code><code class="chip p">yamldecode(file(&quot;config.yaml&quot;))</code></div></div>
+<div class="r"><div class="a">Handle missing values</div><div class="c" data-l="Example"><code class="chip k">try(var.settings.size, 1)</code><span class="n">falls back if the attribute is missing</span></div><div class="c" data-l="More options"><code class="chip p">coalesce(var.name, &quot;default&quot;)</code><code class="chip p">can(regex(&quot;^ami-&quot;, var.ami_id))</code></div></div>
+<div class="r"><div class="a">Multi-line text</div><div class="c" data-l="Example"><code class="chip k">user_data = &lt;&lt;-EOT
+  #!/bin/bash
+  echo &quot;hello&quot;
+  EOT</code><span class="n">&lt;&lt;- removes the indentation</span></div><div class="c" data-l="More options"></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>15. Tests and checks</h2>
+<div class="tbl">
+<div class="th"><div>Action</div><div>In your .tftest.hcl or .tf files</div><div>More options</div></div>
+<div class="r"><div class="a">A test file</div><div class="c" data-l="In your .tftest.hcl or .tf files"><code class="chip k"># tests/web.tftest.hcl
+run &quot;bucket_name&quot; {
+  command = plan
+  assert {
+    condition     = aws_s3_bucket.logs.bucket == &quot;acme-logs&quot;
+    error_message = &quot;Unexpected bucket name.&quot;
+  }
+}</code></div><div class="c" data-l="More options"><code class="chip p">terraform test</code><span class="n">runs every test file</span></div></div>
+<div class="r"><div class="a">Test without a cloud account</div><div class="c" data-l="In your .tftest.hcl or .tf files"><code class="chip k">mock_provider &quot;aws&quot; {}</code><span class="n">in a .tftest.hcl file: fake provider responses</span></div><div class="c" data-l="More options"></div></div>
+<div class="r"><div class="a">Ongoing health check</div><div class="c" data-l="In your .tftest.hcl or .tf files"><code class="chip k">check &quot;site_up&quot; {
+  data &quot;http&quot; &quot;site&quot; {
+    url = &quot;https://example.com&quot;
+  }
+  assert {
+    condition     = data.http.site.status_code == 200
+    error_message = &quot;Site is down.&quot;
+  }
+}</code></div><div class="c" data-l="More options"><code class="chip p">warns only</code><span class="n">a failed check never stops a plan or apply</span></div></div>
+</div>
+</div>
+<div class="sec">
+<h2 class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>16. Best practices and documentation</h2>
+<div class="tip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ps)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:4px"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="11" x2="12" y2="16.5"></line><line x1="12" y1="7.5" x2="12" y2="7.51"></line></svg><div><b>Best practices</b><ol><li><b>Keep state remote, locked and private.</b> Use a backend with locking (S3 with use_lockfile, Azure Storage or HCP Terraform), turn on versioning so you can recover an old copy, and limit who can read it. Never commit terraform.tfstate: it stores secrets in plain text.</li><li><b>Review a saved plan, then apply that plan.</b> Run <code class="chip k" style="padding:1px 6px">terraform plan -out=tfplan</code>, read every destroy and replace, then run <code class="chip k" style="padding:1px 6px">terraform apply tfplan</code>. In a team, run the plan on every pull request.</li><li><b>Pin versions.</b> Set required_version, give providers and registry modules <code class="chip k" style="padding:1px 6px">~&gt;</code> constraints, and commit .terraform.lock.hcl so every person and pipeline uses the same provider builds.</li><li><b>Keep secrets out of code and Git.</b> No passwords or keys in .tf files or committed .tfvars files. Use environment variables, a secrets manager, or ephemeral values and write-only arguments, and mark secret outputs sensitive.</li><li><b>Use short-lived credentials.</b> Prefer SSO logins and OIDC in pipelines over long-lived access keys, and give each pipeline only the permissions it needs.</li><li><b>Change state through code.</b> Use import, moved and removed blocks so every state change is planned and reviewed, and back up with <code class="chip k" style="padding:1px 6px">terraform state pull</code> before any state command.</li><li><b>Separate environments.</b> Give dev and prod separate state and separate credentials, so a mistake in dev can't reach prod.</li><li><b>Automate the checks.</b> Run <code class="chip k" style="padding:1px 6px">terraform fmt -check</code>, <code class="chip k" style="padding:1px 6px">terraform validate</code>, TFLint, a security scanner and <code class="chip k" style="padding:1px 6px">terraform test</code> in CI. Keep <code class="chip k" style="padding:1px 6px">-target</code> and <code class="chip k" style="padding:1px 6px">-auto-approve</code> for emergencies and automation.</li><li><b>Write code others can read.</b> Follow the style guide's file layout (terraform.tf, providers.tf, variables.tf, main.tf, outputs.tf), give every variable a type and description, and use for_each when items have their own names: with count, removing an item from the middle changes or re-creates every copy after it.</li><li><b>Protect what matters.</b> Add prevent_destroy to databases and state storage, and tag resources so you know who owns them.</li></ol></div></div>
+<div class="tip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ps)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:4px"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg><div><b>Official documentation</b><ul><li>Getting started: <a href="https://developer.hashicorp.com/terraform/install" target="_blank" rel="noopener">Install Terraform</a>, <a href="https://developer.hashicorp.com/terraform/cli/commands" target="_blank" rel="noopener">CLI commands</a>, <a href="https://developer.hashicorp.com/terraform/language/style" target="_blank" rel="noopener">style guide</a></li><li>Commands: <a href="https://developer.hashicorp.com/terraform/cli/commands/init" target="_blank" rel="noopener">init</a>, <a href="https://developer.hashicorp.com/terraform/cli/commands/plan" target="_blank" rel="noopener">plan</a>, <a href="https://developer.hashicorp.com/terraform/cli/commands/apply" target="_blank" rel="noopener">apply</a>, <a href="https://developer.hashicorp.com/terraform/cli/commands/destroy" target="_blank" rel="noopener">destroy</a>, <a href="https://developer.hashicorp.com/terraform/cli/commands/state" target="_blank" rel="noopener">state</a>, <a href="https://developer.hashicorp.com/terraform/cli/commands/import" target="_blank" rel="noopener">import</a>, <a href="https://developer.hashicorp.com/terraform/cli/commands/workspace" target="_blank" rel="noopener">workspace</a>, <a href="https://developer.hashicorp.com/terraform/cli/commands/output" target="_blank" rel="noopener">output</a>, <a href="https://developer.hashicorp.com/terraform/cli/commands/fmt" target="_blank" rel="noopener">fmt</a>, <a href="https://developer.hashicorp.com/terraform/cli/commands/validate" target="_blank" rel="noopener">validate</a>, <a href="https://developer.hashicorp.com/terraform/cli/commands/console" target="_blank" rel="noopener">console</a>, <a href="https://developer.hashicorp.com/terraform/cli/commands/test" target="_blank" rel="noopener">test</a>, <a href="https://developer.hashicorp.com/terraform/cli/commands/query" target="_blank" rel="noopener">query</a>, <a href="https://developer.hashicorp.com/terraform/cli/commands/providers/lock" target="_blank" rel="noopener">providers lock</a>, <a href="https://developer.hashicorp.com/terraform/cli/commands/force-unlock" target="_blank" rel="noopener">force-unlock</a></li><li>Language: <a href="https://developer.hashicorp.com/terraform/language/block/variable" target="_blank" rel="noopener">variable block</a>, <a href="https://developer.hashicorp.com/terraform/language/block/import" target="_blank" rel="noopener">import block</a>, <a href="https://developer.hashicorp.com/terraform/language/block/moved" target="_blank" rel="noopener">moved block</a>, <a href="https://developer.hashicorp.com/terraform/language/block/removed" target="_blank" rel="noopener">removed block</a>, <a href="https://developer.hashicorp.com/terraform/language/block/terraform" target="_blank" rel="noopener">terraform block</a>, <a href="https://developer.hashicorp.com/terraform/language/expressions/version-constraints" target="_blank" rel="noopener">version constraints</a>, <a href="https://developer.hashicorp.com/terraform/language/meta-arguments" target="_blank" rel="noopener">meta-arguments</a>, <a href="https://developer.hashicorp.com/terraform/language/functions" target="_blank" rel="noopener">functions</a>, <a href="https://developer.hashicorp.com/terraform/language/tests" target="_blank" rel="noopener">tests</a>, <a href="https://developer.hashicorp.com/terraform/language/manage-sensitive-data" target="_blank" rel="noopener">sensitive and ephemeral data</a>, <a href="https://developer.hashicorp.com/terraform/language/files/dependency-lock" target="_blank" rel="noopener">dependency lock file</a>, <a href="https://developer.hashicorp.com/terraform/language/import/bulk" target="_blank" rel="noopener">bulk import</a></li><li>State and backends: <a href="https://developer.hashicorp.com/terraform/language/backend/s3" target="_blank" rel="noopener">S3 backend</a>, <a href="https://developer.hashicorp.com/terraform/language/backend/azurerm" target="_blank" rel="noopener">AzureRM backend</a>, <a href="https://developer.hashicorp.com/terraform/language/state/locking" target="_blank" rel="noopener">state locking</a>, <a href="https://developer.hashicorp.com/terraform/language/state/workspaces" target="_blank" rel="noopener">workspaces</a></li><li>Troubleshooting: <a href="https://developer.hashicorp.com/terraform/cli/config/environment-variables" target="_blank" rel="noopener">environment variables</a>, <a href="https://developer.hashicorp.com/terraform/internals/debugging" target="_blank" rel="noopener">debugging and logs</a></li><li>Other: <a href="https://registry.terraform.io/" target="_blank" rel="noopener">Terraform Registry</a>, <a href="https://opentofu.org/docs/" target="_blank" rel="noopener">OpenTofu docs</a></li></ul></div></div>
+</div>
+</div>
+</body>
+</html>

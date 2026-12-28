@@ -22,6 +22,7 @@ A growing collection of command-line cheat sheets. Add each new tool as its own 
 | Codex | [Codex Cheatcode](cli-cheatsheets/codex-cheatcode.md) |
 | PowerShell & CMD | [Read on GitHub](cli-cheatsheets/powershell-cmd-sysadmin/powershell-cmd-sysadmin-cheat-sheet.md) · [Styled page](https://rman90.github.io/playbooks/cli-cheatsheets/powershell-cmd-sysadmin/powershell-cmd-sysadmin-cheat-sheet.html) |
 | Linux | [Read on GitHub](cli-cheatsheets/linux-sysadmin/linux-sysadmin-cheat-sheet.md) · [Styled page](https://rman90.github.io/playbooks/cli-cheatsheets/linux-sysadmin/linux-sysadmin-cheat-sheet.html) |
+| Terraform | [Read on GitHub](cli-cheatsheets/terraform/terraform-cheat-sheet.md) · [Styled page](https://rman90.github.io/playbooks/cli-cheatsheets/terraform/terraform-cheat-sheet.html) |
 
 ### Adding A Cheat Sheet
 
