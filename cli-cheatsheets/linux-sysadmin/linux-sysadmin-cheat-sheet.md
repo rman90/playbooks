@@ -10,26 +10,27 @@ Everyday Linux admin commands, with the common form next to the most useful opti
   - [3. Viewing file contents](#3-viewing-file-contents)
   - [4. Searching and parsing text](#4-searching-and-parsing-text)
   - [5. Editing files](#5-editing-files)
-  - [6. Copy, move, delete and permissions](#6-copy-move-delete-and-permissions)
-  - [7. Redirection, piping and shortcuts](#7-redirection-piping-and-shortcuts)
+  - [6. Vim guide](#6-vim-guide)
+  - [7. Copy, move, delete and permissions](#7-copy-move-delete-and-permissions)
+  - [8. Redirection, piping and shortcuts](#8-redirection-piping-and-shortcuts)
 - [Part 2: Sysadmin workflows](#part-2-sysadmin-workflows)
-  - [8. Processes and uptime](#8-processes-and-uptime)
-  - [9. CPU, memory and disk](#9-cpu-memory-and-disk)
-  - [10. Services (start, stop, restart)](#10-services-start-stop-restart)
-  - [11. Users and sessions](#11-users-and-sessions)
-  - [12. Logs](#12-logs)
-  - [13. Installing, updating and removing software](#13-installing-updating-and-removing-software)
+  - [9. Processes and uptime](#9-processes-and-uptime)
+  - [10. CPU, memory and disk](#10-cpu-memory-and-disk)
+  - [11. Services (start, stop, restart)](#11-services-start-stop-restart)
+  - [12. Users and sessions](#12-users-and-sessions)
+  - [13. Logs](#13-logs)
+  - [14. Installing, updating and removing software](#14-installing-updating-and-removing-software)
 - [Part 3: Network troubleshooting](#part-3-network-troubleshooting)
-  - [14. Network troubleshooting](#14-network-troubleshooting)
-  - [15. The ip command and older equivalents](#15-the-ip-command-and-older-equivalents)
-  - [16. dig options](#16-dig-options)
-  - [17. Hostname from an IP or MAC address](#17-hostname-from-an-ip-or-mac-address)
+  - [15. Network troubleshooting](#15-network-troubleshooting)
+  - [16. The ip command and older equivalents](#16-the-ip-command-and-older-equivalents)
+  - [17. dig options](#17-dig-options)
+  - [18. Hostname from an IP or MAC address](#18-hostname-from-an-ip-or-mac-address)
 
 ---
 
 ## Part 1: Files and text
 
-*Moving through folders, listing files, viewing, searching and editing text*
+*Moving through folders, listing files, viewing, searching and editing text, with a Vim guide*
 
 ### 1. Navigating directories
 
@@ -86,12 +87,137 @@ Everyday Linux admin commands, with the common form next to the most useful opti
 | Action | Command | More options |
 | --- | --- | --- |
 | Open in nano (easiest) | `nano file.txt`<br><sub>Ctrl+O saves, Ctrl+X exits</sub> | `sudo nano /etc/hosts`<br><sub>system files need sudo</sub> |
-| Open in vim | `vim file.txt`<br><sub>i to type, Esc then :wq to save and quit</sub> | `:q!`<br><sub>quit without saving</sub> |
+| Open in vim | `vim file.txt`<br><sub>i to type, Esc then :wq to save and quit; full Vim guide below</sub> | `:q!`<br><sub>quit without saving</sub> |
 | Edit a system file safely | `sudoedit /etc/ssh/sshd_config` | `sudo visudo`<br><sub>always use this for the sudoers file</sub> |
 | Create an empty file | `touch newfile.txt` | `> newfile.txt`<br><sub>creates it, or empties an existing file</sub> |
 | Open in VS Code | `code file.txt` | `code .`<br><sub>opens the current folder</sub> |
 
-### 6. Copy, move, delete and permissions
+### 6. Vim guide
+
+> **Vim has modes**
+> - Vim opens in **Normal mode**, where every key is a command, not text. Press `i` to type (Insert mode) and `Esc` to go back.
+> - In Normal mode, `:` opens the command line at the bottom for commands like `:w` (save) and `:q` (quit).
+> - **Stuck?** Press `Esc` twice, then `:q!` and Enter to quit without saving.
+> - Commands combine an action with a motion and a count: `d` (delete) + `w` (word) = `dw`, `3dd` deletes 3 lines, and `ciw` changes the word under the cursor.
+> - Run `vimtutor` in the terminal for a 30-minute hands-on lesson.
+
+**Open, save and quit**
+
+| Action | Keys or command | More options |
+| --- | --- | --- |
+| Install the full vim | `sudo apt install vim`<br><sub>Debian/Ubuntu; minimal installs may only have vi</sub> | `sudo dnf install vim-enhanced`<br><sub>RHEL/Fedora; vim-minimal only gives you vi</sub> |
+| Open a file | `vim file.txt` | `vim +42 file.txt`<br><sub>opens at line 42</sub> |
+| Open at the first match | `vim +/ERROR app.log` | `view app.log`<br><sub>read-only, same as vim -R</sub> |
+| Save | `:w` | `:w copy.txt`<br><sub>save a copy under a new name</sub> |
+| Save and quit | `:wq` | `:x`<br>`ZZ`<br><sub>same, but only writes if something changed</sub> |
+| Quit | `:q`<br><sub>refuses if there are unsaved changes</sub> | `:q!`<br>`ZQ`<br><sub>quit and throw the changes away</sub> |
+| Save and quit every open file | `:wqa` | `:qa!`<br><sub>quit them all without saving</sub> |
+| Throw away changes since the last save | `:e!`<br><sub>reloads the file from disk</sub> |   |
+| Open another file | `:e other.txt` | `:Explore`<br><sub>browse the folder; Enter opens a file</sub> |
+| Forgot sudo on a system file | `:w !sudo tee % > /dev/null`<br><sub>Vim only, not Neovim; then quit with :q!</sub> | `sudoedit /etc/file`<br><sub>the safer habit next time</sub> |
+
+**Moving around (Normal mode)**
+
+| Action | Keys or command | More options |
+| --- | --- | --- |
+| Left, down, up, right | `h j k l`<br><sub>the arrow keys work too</sub> | `5j`<br><sub>5 lines down; most moves take a count</sub> |
+| Next word, back a word, end of word | `w b e` | `W B E`<br><sub>the same, but only spaces split words</sub> |
+| Start or end of the line | `0`<br>`$` | `^`<br><sub>first non-blank character</sub> |
+| Top or bottom of the file | `gg`<br>`G` | `42G`<br>`:42`<br><sub>go to line 42</sub> |
+| Page down or up | `Ctrl+f`<br>`Ctrl+b` | `Ctrl+d`<br>`Ctrl+u`<br><sub>half a page</sub> |
+| Top, middle or bottom of the screen | `H M L` | `zz`<br><sub>scroll so the cursor line is in the middle</sub> |
+| Matching bracket | `%`<br><sub>jumps between ( and ), [ and ], or braces</sub> |   |
+| Back to where you were | `Ctrl+o`<br><sub>Ctrl+i goes forward again</sub> | `g;`<br><sub>go to the last change</sub> |
+| Show line numbers | `:set number` | `:set relativenumber`<br><sub>distance from the cursor, handy with counts</sub> |
+
+**Typing text (Insert mode)**
+
+| Action | Keys or command | More options |
+| --- | --- | --- |
+| Insert before the cursor | `i` | `I`<br><sub>at the start of the line</sub> |
+| Append after the cursor | `a` | `A`<br><sub>at the end of the line</sub> |
+| Start a new line | `o`<br><sub>below</sub> | `O`<br><sub>above</sub> |
+| Back to Normal mode | `Esc` | `Ctrl+[`<br><sub>same as Esc</sub> |
+| Replace characters | `r`<br><sub>replaces one character, then you're back in Normal mode</sub> | `R`<br><sub>type over the text until you press Esc</sub> |
+| Paste into the terminal without the indents piling up | `:set paste`<br><sub>older vim; turn off with :set nopaste</sub> |   |
+
+**Editing (Normal mode)**
+
+| Action | Keys or command | More options |
+| --- | --- | --- |
+| Delete a character | `x`<br><sub>under the cursor</sub> | `X`<br><sub>before the cursor</sub> |
+| Delete a line | `dd` | `3dd`<br><sub>3 lines</sub> |
+| Delete a word | `dw`<br><sub>from the cursor to the next word</sub> | `diw`<br><sub>the whole word, wherever the cursor is in it</sub> |
+| Delete to the end or start of the line | `D`<br><sub>to the end</sub> | `d0`<br><sub>to the start</sub> |
+| Change text (delete, then type) | `cw`<br><sub>to the end of the word</sub> | `ciw`<br>`ci"`<br><sub>the whole word; everything inside the quotes</sub> |
+| Change the whole line | `cc` | `C`<br><sub>from the cursor to the end of the line</sub> |
+| Copy (yank) | `yy`<br><sub>the whole line</sub> | `3yy`<br>`yw`<br><sub>3 lines; one word</sub> |
+| Paste | `p`<br><sub>after the cursor, or below for whole lines</sub> | `P`<br><sub>before the cursor, or above</sub> |
+| Undo or redo | `u`<br>`Ctrl+r` | `:earlier 5m`<br><sub>back to how the file was 5 minutes ago</sub> |
+| Repeat the last change | `.` |   |
+| Join the next line onto this one | `J` |   |
+| Indent or unindent the line | `>>`<br>`<<` | `gg=G`<br><sub>re-indent the whole file</sub> |
+| Change case | `~`<br><sub>flips the character under the cursor</sub> | `gUiw`<br>`guu`<br><sub>word to upper case; line to lower case</sub> |
+| Add to or subtract from a number | `Ctrl+a`<br><sub>the number at or after the cursor</sub> | `Ctrl+x`<br><sub>subtract</sub> |
+
+**Visual mode (select, then act)**
+
+| Action | Keys or command | More options |
+| --- | --- | --- |
+| Select characters or whole lines | `v`<br><sub>move to select, then d deletes, y copies, c changes, > indents</sub> | `V`<br><sub>whole lines</sub> |
+| Select everything | `ggVG`<br><sub>then y to copy it or d to delete it</sub> | `gv`<br><sub>select the last selection again</sub> |
+| Comment out several lines | `Ctrl+v`<br>`2j`<br>`I#`<br>`Esc`<br><sub>select a column on 3 lines and type # on all of them</sub> | `:10,20s/^/#/`<br><sub>the same for lines 10 to 20</sub> |
+| Uncomment them | `Ctrl+v`<br>`2j`<br>`x`<br><sub>select the # column and delete it</sub> | `:10,20s/^#//`<br><sub>lines 10 to 20</sub> |
+| Replace only in the selection | `:'<,'>s/old/new/g`<br><sub>press : with text selected and vim types the '&lt;,'> part</sub> |   |
+
+**Search and replace**
+
+| Action | Keys or command | More options |
+| --- | --- | --- |
+| Search forward or backward | `/text`<br>`?text` | `n`<br>`N`<br><sub>next or previous match</sub> |
+| Search for the word under the cursor | `*`<br><sub>forward</sub> | `#`<br><sub>backward</sub> |
+| Ignore case | `/text\c`<br><sub>just for this search</sub> | `:set ignorecase smartcase`<br><sub>ignore case unless you type a capital</sub> |
+| Clear the search highlighting | `:noh` |   |
+| Replace in the whole file | `:%s/old/new/g` | `:%s/old/new/gc`<br><sub>asks each time: y yes, n no, a all, q stop</sub> |
+| Replace on this line or a range | `:s/old/new/g`<br><sub>current line only</sub> | `:10,20s/old/new/g`<br><sub>lines 10 to 20</sub> |
+| Replace text that contains slashes | `:%s#/var/log#/srv/log#g`<br><sub>any character can stand in for / as the separator</sub> |   |
+| Case-insensitive replace | `:%s/old/new/gi` |   |
+| Delete every line that matches | `:g/DEBUG/d` | `:v/ERROR/d`<br><sub>keep only the lines that match</sub> |
+| Strip trailing spaces | `:%s/\s\+$//e`<br><sub>the e flag means no error if there are none</sub> |   |
+
+**Files, windows and tabs**
+
+| Action | Keys or command | More options |
+| --- | --- | --- |
+| Split the screen | `:sp file.txt`<br><sub>one above the other</sub> | `:vsp file.txt`<br><sub>side by side</sub> |
+| Move between splits | `Ctrl+w w`<br><sub>next split</sub> | `Ctrl+w h/j/k/l`<br><sub>left, down, up or right</sub> |
+| Close a split | `:q` | `Ctrl+w o`<br><sub>close all the others</sub> |
+| Tabs | `:tabe file.txt`<br><sub>open a file in a new tab</sub> | `gt`<br>`gT`<br><sub>next or previous tab</sub> |
+| Compare two files | `vimdiff old.conf new.conf`<br><sub>the differences are highlighted</sub> | `]c`<br>`[c`<br>`do`<br>`dp`<br><sub>next or previous change; take the change from the other file, or push it there</sub> |
+| Run a shell command | `:!ls -l` | `:r !date`<br><sub>insert the command's output</sub> |
+| Insert another file | `:r other.txt` |   |
+
+**Settings and sysadmin tips**
+
+| Action | Keys or command | More options |
+| --- | --- | --- |
+| Syntax colours | `:syntax on` | `:set list`<br><sub>show tabs and line endings</sub> |
+| Indent with spaces instead of tabs | `:set expandtab tabstop=2 shiftwidth=2`<br><sub>2 suits YAML; Python normally uses 4</sub> | `:retab`<br><sub>turn existing tabs into spaces</sub> |
+| Remove Windows line endings (^M) | `:set ff=unix`<br><sub>then :w</sub> | `:%s/\r//g`<br><sub>if ^M still shows on some lines</sub> |
+| Stop long lines wrapping | `:set nowrap` | `:set wrap`<br><sub>wrap them again</sub> |
+| Keep settings permanently | `vim ~/.vimrc`<br><sub>one setting per line, without the colon</sub> | `syntax on`<br>`set number`<br>`set ignorecase smartcase`<br><sub>example lines</sub> |
+| Record and replay a macro | `qa`<br>`q`<br><sub>qa records your keys into a; q stops</sub> | `@a`<br>`5@a`<br><sub>replay once, or 5 times</sub> |
+| Sort lines | `:sort` | `:sort u`<br>`:sort n`<br><sub>and remove duplicates; sort by number</sub> |
+| "Swap file already exists" message | `O`<br><sub>open read-only; someone may be editing it</sub> | `R`<br><sub>recover changes that weren't saved</sub> |
+| Recover after a crash or dropped SSH session | `vim -r file.txt`<br><sub>then save and delete the leftover .file.txt.swp</sub> | `vim -r`<br><sub>list the swap files that can be recovered</sub> |
+| Make vim your default editor | `export EDITOR=vim`<br><sub>add it to ~/.bashrc; used by crontab -e, sudoedit and git</sub> | `sudo update-alternatives --config editor`<br><sub>Debian/Ubuntu system-wide default</sub> |
+| Get help | `:help :s`<br><sub>help on any command; :q closes it</sub> | `vimtutor`<br>`:help quickref`<br><sub>30-minute lesson; one-page summary</sub> |
+
+> **Official documentation**
+> - Vim: [Vim help online](https://vimhelp.org/), [quick reference](https://vimhelp.org/quickref.txt.html), [user manual](https://vimhelp.org/usr_toc.txt.html), [search and replace](https://vimhelp.org/change.txt.html), [options](https://vimhelp.org/options.txt.html), [recovering after a crash](https://vimhelp.org/recover.txt.html), [vimdiff](https://vimhelp.org/diff.txt.html), [vim.org documentation](https://www.vim.org/docs.php)
+> - Neovim: [Neovim user documentation](https://neovim.io/doc/user/)
+
+### 7. Copy, move, delete and permissions
 
 | Action | Command | More options |
 | --- | --- | --- |
@@ -104,7 +230,7 @@ Everyday Linux admin commands, with the common form next to the most useful opti
 | Change owner | `chown alice:alice file.txt` | `chown -R alice:alice dir` |
 | Archive and extract | `tar -czf backup.tar.gz dir/` | `tar -xzf backup.tar.gz -C /dest` |
 
-### 7. Redirection, piping and shortcuts
+### 8. Redirection, piping and shortcuts
 
 | Action | Command | More options |
 | --- | --- | --- |
@@ -144,7 +270,7 @@ Everyday Linux admin commands, with the common form next to the most useful opti
 
 *Processes, CPU, memory and disk, services, users, logs, and installing software. Prefix with sudo for anything that changes state.*
 
-### 8. Processes and uptime
+### 9. Processes and uptime
 
 > **ps vs. top** — `ps` takes a one-off snapshot of running processes, so it is good for scripts and grep. `top` (or the friendlier `htop`) is a live view that refreshes every few seconds, the closest thing to Task Manager. Rule of thumb: use ps to find something, top to watch something.
 
@@ -163,7 +289,7 @@ Everyday Linux admin commands, with the common form next to the most useful opti
 | Show last boot time | `uptime -s` | `who -b` |
 | Which process has a file open | `lsof /path/to/file` | `fuser -v /path/to/file` |
 
-### 9. CPU, memory and disk
+### 10. CPU, memory and disk
 
 | Action | Command | More options |
 | --- | --- | --- |
@@ -178,7 +304,7 @@ Everyday Linux admin commands, with the common form next to the most useful opti
 | OS and kernel version | `uname -a` | `cat /etc/os-release`<br>`hostnamectl` |
 | Hardware summary | `sudo lshw -short` | `sudo dmidecode -t system` |
 
-### 10. Services (start, stop, restart)
+### 11. Services (start, stop, restart)
 
 | Action | Command | More options |
 | --- | --- | --- |
@@ -193,7 +319,7 @@ Everyday Linux admin commands, with the common form next to the most useful opti
 | After editing a unit file | `sudo systemctl daemon-reload` |   |
 | Older systems without systemd | `service nginx status` | `service --status-all`<br><sub>list every service</sub> |
 
-### 11. Users and sessions
+### 12. Users and sessions
 
 | Action | Command | More options |
 | --- | --- | --- |
@@ -209,7 +335,7 @@ Everyday Linux admin commands, with the common form next to the most useful opti
 | Run one command as someone else | `sudo -u alice command` | `sudo -l`<br><sub>what am I allowed to run with sudo?</sub> |
 | Log a user out | `sudo loginctl terminate-user alice` | `sudo pkill -KILL -u alice` |
 
-### 12. Logs
+### 13. Logs
 
 | Action | Command | More options |
 | --- | --- | --- |
@@ -221,7 +347,7 @@ Everyday Linux admin commands, with the common form next to the most useful opti
 | Logins and sudo use | `sudo tail /var/log/auth.log`<br><sub>Debian/Ubuntu</sub> | `sudo tail /var/log/secure`<br><sub>RHEL/Fedora</sub> |
 | Disk space used by logs | `journalctl --disk-usage` | `sudo journalctl --vacuum-time=7d`<br><sub>keep only 7 days</sub> |
 
-### 13. Installing, updating and removing software
+### 14. Installing, updating and removing software
 
 > **Best practices for installing software**
 > 1. **Use your distro's package manager first.** Packages from the official repositories are signed, built for your release, and get security fixes along with the rest of the system. Software built from source or copied in by hand doesn't.
@@ -324,7 +450,7 @@ Everyday Linux admin commands, with the common form next to the most useful opti
 
 *Connectivity, IP configuration, DNS, ports, the ip command, dig, and finding a host from an IP or MAC. Many of these need sudo.*
 
-### 14. Network troubleshooting
+### 15. Network troubleshooting
 
 > **Work bottom-up** — test each layer before moving to the next:
 > 1. `ping -c 4 127.0.0.1` checks the local network stack
@@ -384,7 +510,7 @@ Everyday Linux admin commands, with the common form next to the most useful opti
 | Firewall status | `sudo ufw status verbose`<br><sub>Ubuntu</sub> | `sudo firewall-cmd --list-all`<br><sub>RHEL/Fedora</sub> |
 | Packet capture | `sudo tcpdump -i eth0 port 443` | `sudo tcpdump -i eth0 -w cap.pcap`<br><sub>open the file in Wireshark</sub> |
 
-### 15. The ip command and older equivalents
+### 16. The ip command and older equivalents
 
 > **ip replaces ifconfig, route and arp** — net-tools is deprecated and missing from many new installs. Changes made with ip are lost on reboot; make them permanent with nmcli, netplan (Ubuntu) or your distro's network config files.
 
@@ -420,7 +546,7 @@ Everyday Linux admin commands, with the common form next to the most useful opti
 | Change the MTU | `sudo ip link set eth0 mtu 9000` | `sudo ifconfig eth0 mtu 9000` |
 | Clear the ARP table | `sudo ip neigh flush all` | `sudo arp -d 192.168.1.50` |
 
-### 16. dig options
+### 17. dig options
 
 > **dig is the standard DNS tool on Linux** — install it with `sudo apt install dnsutils` or `sudo dnf install bind-utils`. `nslookup` is in the same package and works just like it does on Windows.
 
@@ -452,7 +578,7 @@ Everyday Linux admin commands, with the common form next to the most useful opti
 | Timeout and retries | `dig +time=5 +tries=2 example.com` | `nslookup -timeout=5 -retry=2 example.com` |
 | Zone transfer (list the whole zone) | `dig AXFR example.com @ns1.example.com`<br><sub>usually refused unless the server allows transfers</sub> | `host -l example.com ns1.example.com` |
 
-### 17. Hostname from an IP or MAC address
+### 18. Hostname from an IP or MAC address
 
 > **When a lookup comes back empty**
 > - ARP only sees the local subnet. From another subnet you get your router's MAC, not the device's, so use the DHCP lease or the router or firewall's lease table.
